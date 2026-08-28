@@ -15,7 +15,10 @@ import {
   Sparkles, 
   User, 
   MessageCircle,
-  ExternalLink
+  ExternalLink,
+  Plus,
+  Users,
+  Gift
 } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
 import { Button } from "@/components/ui/Button";
@@ -136,7 +139,7 @@ export function SiteHeader() {
             </Link>
 
             {/* Play Dropdown */}
-            {(featureFlags.courtBooking || featureFlags.ladder) && (
+            {(featureFlags.createMatch || featureFlags.openMatches || featureFlags.ladder) && (
               <div
                 className="relative"
                 onMouseEnter={() => setPlayDropdownOpen(true)}
@@ -144,11 +147,10 @@ export function SiteHeader() {
               >
                 <button
                   className={`px-3 py-1.5 text-xs xl:text-sm font-athletic tracking-wider uppercase transition-colors rounded-md flex items-center gap-1 ${
-                    pathname.startsWith("/booking") ||
+                    pathname.startsWith("/matches") ||
                     pathname.startsWith("/ladder") ||
                     pathname.startsWith("/rankings") ||
-                    pathname.startsWith("/challenges") ||
-                    pathname.startsWith("/matches")
+                    pathname.startsWith("/standings")
                       ? "text-lime bg-lime/10 font-bold"
                       : "text-neutral-300 hover:text-white hover:bg-neutral-800/50"
                   }`}
@@ -159,21 +161,40 @@ export function SiteHeader() {
                 {/* Dropdown Menu */}
                 {playDropdownOpen && (
                   <div className="absolute top-full left-0 w-64 pt-2 z-50">
-                    <div className="bg-[#141414] border border-neutral-800 rounded-xl shadow-2xl p-2 space-y-1">
-                      {featureFlags.courtBooking && (
+                    <div className="bg-[#141414] border border-neutral-800 rounded-2xl shadow-2xl p-2 space-y-1">
+                      {featureFlags.createMatch && (
                         <Link
-                          href="/booking"
-                          className="flex items-start gap-2.5 p-2.5 rounded-lg hover:bg-neutral-800/80 group transition-colors"
+                          href="/matches/create"
+                          className="flex items-start gap-2.5 p-2.5 rounded-xl hover:bg-neutral-800/80 group transition-colors"
                         >
-                          <div className="p-1.5 rounded bg-lime/10 text-lime group-hover:bg-lime group-hover:text-black transition-colors">
-                            <Calendar className="w-4 h-4" />
+                          <div className="p-1.5 rounded-lg bg-lime/10 text-lime group-hover:bg-lime group-hover:text-black transition-colors">
+                            <Plus className="w-4 h-4 stroke-[3]" />
                           </div>
                           <div>
                             <div className="text-xs font-bold text-white group-hover:text-lime">
-                              BOOK A COURT
+                              CREATE A MATCH
                             </div>
                             <div className="text-[10px] text-neutral-400">
-                              Championship panoramic courts
+                              Generate instant WhatsApp card
+                            </div>
+                          </div>
+                        </Link>
+                      )}
+
+                      {featureFlags.openMatches && (
+                        <Link
+                          href="/matches"
+                          className="flex items-start gap-2.5 p-2.5 rounded-xl hover:bg-neutral-800/80 group transition-colors"
+                        >
+                          <div className="p-1.5 rounded-lg bg-lime/10 text-lime group-hover:bg-lime group-hover:text-black transition-colors">
+                            <Users className="w-4 h-4" />
+                          </div>
+                          <div>
+                            <div className="text-xs font-bold text-white group-hover:text-lime">
+                              OPEN MATCHES
+                            </div>
+                            <div className="text-[10px] text-neutral-400">
+                              Browse & join available slots
                             </div>
                           </div>
                         </Link>
@@ -182,9 +203,9 @@ export function SiteHeader() {
                       {featureFlags.ladder && (
                         <Link
                           href="/ladder"
-                          className="flex items-start gap-2.5 p-2.5 rounded-lg hover:bg-neutral-800/80 group transition-colors"
+                          className="flex items-start gap-2.5 p-2.5 rounded-xl hover:bg-neutral-800/80 group transition-colors"
                         >
-                          <div className="p-1.5 rounded bg-lime/10 text-lime group-hover:bg-lime group-hover:text-black transition-colors">
+                          <div className="p-1.5 rounded-lg bg-lime/10 text-lime group-hover:bg-lime group-hover:text-black transition-colors">
                             <Trophy className="w-4 h-4" />
                           </div>
                           <div>
@@ -201,27 +222,11 @@ export function SiteHeader() {
                       {featureFlags.rankings && (
                         <Link
                           href="/rankings"
-                          className="block px-3 py-2 text-xs font-semibold text-neutral-300 hover:text-lime hover:bg-neutral-800/50 rounded-md"
+                          className="block px-3 py-2 text-xs font-semibold text-neutral-300 hover:text-lime hover:bg-neutral-800/50 rounded-lg"
                         >
                           Official Rankings
                         </Link>
                       )}
-
-                      {featureFlags.challenges && (
-                        <Link
-                          href="/challenges"
-                          className="block px-3 py-2 text-xs font-semibold text-neutral-300 hover:text-lime hover:bg-neutral-800/50 rounded-md"
-                        >
-                          Active Challenges
-                        </Link>
-                      )}
-
-                      <Link
-                        href="/matches"
-                        className="block px-3 py-2 text-xs font-semibold text-neutral-300 hover:text-lime hover:bg-neutral-800/50 rounded-md"
-                      >
-                        Match History & Scores
-                      </Link>
                     </div>
                   </div>
                 )}
@@ -251,6 +256,19 @@ export function SiteHeader() {
                 }`}
               >
                 Events
+              </Link>
+            )}
+
+            {featureFlags.tournaments && (
+              <Link
+                href="/events"
+                className={`px-3 py-1.5 text-xs xl:text-sm font-athletic tracking-wider uppercase transition-colors rounded-md ${
+                  isActive("/tournaments")
+                    ? "text-lime bg-lime/10 font-bold"
+                    : "text-neutral-300 hover:text-white hover:bg-neutral-800/50"
+                }`}
+              >
+                Tournaments
               </Link>
             )}
 
@@ -322,26 +340,22 @@ export function SiteHeader() {
             )}
 
             {/* Login / Dashboard */}
-            {featureFlags.playerAccounts && (
-              <Link href="/dashboard" className="hidden sm:inline-block">
-                <Button variant="ghost" size="sm" className="text-xs">
-                  <User className="w-3.5 h-3.5 mr-1" /> LOGIN
-                </Button>
-              </Link>
-            )}
+            <Link href="/dashboard" className="hidden sm:inline-block">
+              <Button variant="ghost" size="sm" className="text-xs">
+                <User className="w-3.5 h-3.5 mr-1" /> LOGIN
+              </Button>
+            </Link>
 
-            {/* Primary Book Now CTA */}
-            {featureFlags.courtBooking && (
-              <Link href="/booking">
-                <Button
-                  variant="primary"
-                  size="sm"
-                  className="text-xs sm:text-sm px-4 sm:px-5 shadow-neon-sm"
-                >
-                  BOOK NOW
-                </Button>
-              </Link>
-            )}
+            {/* Primary CTA: CREATE MATCH */}
+            <Link href="/matches/create">
+              <Button
+                variant="primary"
+                size="sm"
+                className="text-xs sm:text-sm px-4 sm:px-5 shadow-neon-sm font-extrabold flex items-center gap-1"
+              >
+                <Plus className="w-3.5 h-3.5 stroke-[3]" /> CREATE MATCH
+              </Button>
+            </Link>
 
             {/* Mobile Hamburger */}
             <button
@@ -377,56 +391,47 @@ export function SiteHeader() {
               Home
             </Link>
 
-            {(featureFlags.courtBooking || featureFlags.ladder) && (
-              <div className="py-2 border-b border-neutral-900 space-y-2">
-                <div className="text-xs text-lime font-bold tracking-widest uppercase">PLAY & COMPETE</div>
-                <div className="pl-3 space-y-2">
-                  {featureFlags.courtBooking && (
-                    <Link
-                      href="/booking"
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="block text-white hover:text-lime text-lg"
-                    >
-                      ⚡ Book a Court
-                    </Link>
-                  )}
-                  {featureFlags.ladder && (
-                    <Link
-                      href="/ladder"
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="block text-white hover:text-lime text-lg"
-                    >
-                      🏆 Padel Ladder (Beginner & Inter)
-                    </Link>
-                  )}
-                  {featureFlags.rankings && (
-                    <Link
-                      href="/rankings"
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="block text-neutral-400 hover:text-lime text-base"
-                    >
-                      Leaderboards & Rankings
-                    </Link>
-                  )}
-                  {featureFlags.challenges && (
-                    <Link
-                      href="/challenges"
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="block text-neutral-400 hover:text-lime text-base"
-                    >
-                      Ranked Challenges
-                    </Link>
-                  )}
-                  <Link
-                    href="/matches"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="block text-neutral-400 hover:text-lime text-base"
-                  >
-                    Match History
-                  </Link>
-                </div>
+            <div className="py-2 border-b border-neutral-900 space-y-2">
+              <div className="text-xs text-lime font-bold tracking-widest uppercase">PLAY & COMPETE</div>
+              <div className="pl-3 space-y-2">
+                <Link
+                  href="/matches/create"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="block text-white hover:text-lime text-lg font-bold"
+                >
+                  ⚡ Create a Match
+                </Link>
+                <Link
+                  href="/matches"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="block text-white hover:text-lime text-base"
+                >
+                  🎾 Open Matches
+                </Link>
+                <Link
+                  href="/ladder"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="block text-neutral-300 hover:text-lime text-base"
+                >
+                  🏆 Padel Ladder
+                </Link>
+                <Link
+                  href="/rankings"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="block text-neutral-400 hover:text-lime text-base"
+                >
+                  Official Rankings
+                </Link>
               </div>
-            )}
+            </div>
+
+            <Link
+              href="/dashboard/loyalty"
+              onClick={() => setMobileMenuOpen(false)}
+              className="block py-2 text-neutral-200 hover:text-lime border-b border-neutral-900"
+            >
+              🎁 Loyalty Rewards (Monthly)
+            </Link>
 
             {featureFlags.coaching && (
               <Link
@@ -468,7 +473,7 @@ export function SiteHeader() {
                 onClick={() => setMobileMenuOpen(false)}
                 className="block py-2 text-neutral-200 hover:text-lime border-b border-neutral-900"
               >
-                Pro Shop (SportEQ Edition)
+                Pro Shop (SportEQ)
               </Link>
             )}
             <Link
@@ -489,13 +494,11 @@ export function SiteHeader() {
 
           {/* Bottom Actions */}
           <div className="pt-4 border-t border-neutral-800 space-y-3">
-            {featureFlags.courtBooking && (
-              <Link href="/booking" onClick={() => setMobileMenuOpen(false)} className="block">
-                <Button size="lg" className="w-full bg-lime text-black shadow-neon">
-                  BOOK A COURT NOW
-                </Button>
-              </Link>
-            )}
+            <Link href="/matches/create" onClick={() => setMobileMenuOpen(false)} className="block">
+              <Button size="lg" className="w-full bg-lime text-black shadow-neon font-black font-athletic text-lg">
+                CREATE A MATCH NOW
+              </Button>
+            </Link>
             <div className="grid grid-cols-2 gap-2">
               <Link href="/dashboard" onClick={() => setMobileMenuOpen(false)}>
                 <Button variant="secondary" size="md" className="w-full text-xs">

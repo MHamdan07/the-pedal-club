@@ -11,7 +11,7 @@ export default function FAQPage() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
   const [activeCategory, setActiveCategory] = useState<string>("ALL");
 
-  const categories = ["ALL", "Booking", "Ladder", "Coaching", "Equipment", "Club Info"];
+  const categories = ["ALL", "Matches", "Ladder", "Loyalty", "Coaching", "Equipment", "Club Info"];
 
   const filtered =
     activeCategory === "ALL"

@@ -25,7 +25,7 @@ export default function FAQAdminPage() {
   const [form, setForm] = useState({
     question: "",
     answer: "",
-    category: "Booking" as FAQItem["category"],
+    category: "Matches" as FAQItem["category"],
   });
 
   const openEditor = (item?: FAQItem, index?: number) => {
@@ -41,7 +41,7 @@ export default function FAQAdminPage() {
       setForm({
         question: "",
         answer: "",
-        category: "Booking",
+        category: "Matches",
       });
     }
     setModalOpen(true);
@@ -193,8 +193,9 @@ export default function FAQAdminPage() {
                 onChange={(e) => setForm({ ...form, category: e.target.value as any })}
                 className="w-full bg-neutral-900 border border-neutral-800 rounded-lg p-2.5 text-white focus:border-lime"
               >
-                <option value="Booking">Booking</option>
+                <option value="Matches">Matches & Fixtures</option>
                 <option value="Ladder">Ladder & Competition</option>
+                <option value="Loyalty">Loyalty Program</option>
                 <option value="Coaching">Coaching & Training</option>
                 <option value="Equipment">Equipment & Rackets</option>
                 <option value="Club Info">Club Info & Location</option>

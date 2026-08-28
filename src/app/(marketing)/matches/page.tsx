@@ -2,145 +2,172 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Trophy, Calendar, Clock, MapPin, CheckCircle2, Filter } from "lucide-react";
-import { MOCK_MATCHES } from "@/lib/mock-data";
-import { Division } from "@/types";
+import { 
+  Trophy, 
+  Calendar, 
+  Clock, 
+  MapPin, 
+  Plus, 
+  Filter, 
+  Sparkles, 
+  Users, 
+  Zap, 
+  Search 
+} from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { MOCK_MATCHES } from "@/lib/mock-data";
+import { Match } from "@/types";
+import { MatchCard } from "@/components/matches/MatchCard";
+import { JoinMatchModal } from "@/components/matches/JoinMatchModal";
+import { MatchShareModal } from "@/components/matches/MatchShareModal";
 
-export default function MatchesPage() {
-  const [filterDiv, setFilterDiv] = useState<string>("ALL");
+export default function MatchesHubPage() {
+  const [matches, setMatches] = useState<Match[]>(MOCK_MATCHES);
+  const [activeTab, setActiveTab] = useState<"OPEN" | "ALL" | "COMPLETED">("OPEN");
+  const [filterLevel, setFilterLevel] = useState<string>("ALL");
+  const [selectedMatchForJoin, setSelectedMatchForJoin] = useState<Match | null>(null);
+  const [selectedMatchForShare, setSelectedMatchForShare] = useState<Match | null>(null);
 
-  const filteredMatches =
-    filterDiv === "ALL"
-      ? MOCK_MATCHES
-      : MOCK_MATCHES.filter((m) => m.division === filterDiv);
+  const filteredMatches = matches.filter((m) => {
+    // Status filter
+    if (activeTab === "OPEN" && m.status === "COMPLETED") return false;
+    if (activeTab === "COMPLETED" && m.status !== "COMPLETED") return false;
+
+    // Level filter
+    if (filterLevel !== "ALL") {
+      if (filterLevel === "BEGINNER" && !m.levelName.toLowerCase().includes("beginner")) return false;
+      if (filterLevel === "INTERMEDIATE" && !m.levelName.toLowerCase().includes("intermediate")) return false;
+    }
+
+    return true;
+  });
+
+  const handleJoinSuccess = (updated: Match) => {
+    setMatches((prev) => prev.map((m) => (m.id === updated.id ? updated : m)));
+  };
 
   return (
-    <div className="min-h-screen bg-[#0B0B0B] py-12">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6">
+    <div className="min-h-screen bg-[#0B0B0B] py-10 sm:py-16">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-10">
         
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4">
-          <div>
-            <div className="inline-flex items-center gap-2 text-lime font-bold text-xs uppercase tracking-widest mb-2">
-              <Trophy className="w-4 h-4 text-lime" />
-              RECORD OF COMPETITIVE PLAY
+        {/* Top Hero Section */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-neutral-800">
+          <div className="space-y-3">
+            <div className="inline-flex items-center gap-2 text-lime font-bold text-xs uppercase tracking-widest">
+              <Zap className="w-4 h-4 text-lime" />
+              MATCH CREATION & PLAYER DISCOVERY
             </div>
-            <h1 className="font-athletic text-4xl sm:text-6xl text-white tracking-tight">
-              MATCH <span className="text-lime">RESULTS & SCORES</span>
+            <h1 className="font-athletic text-4xl sm:text-6xl text-white tracking-tight leading-none">
+              PADEL MATCHES & <span className="text-lime">OPEN SLOTS</span>
             </h1>
-            <p className="text-xs sm:text-base text-neutral-300 max-w-xl mt-1">
-              Verified set scores, tiebreak drama, and head-to-head ladder match histories.
+            <p className="text-sm sm:text-base text-neutral-300 max-w-xl">
+              Browse open fixtures with available player slots, join sessions at your rating level, or publish your own match in seconds.
             </p>
           </div>
 
-          {/* Division Filter */}
-          <div className="flex items-center gap-2 bg-neutral-900 p-1.5 rounded-xl border border-neutral-800">
-            {["ALL", "INTERMEDIATE", "BEGINNER"].map((div) => (
+          <Link href="/matches/create">
+            <Button
+              size="lg"
+              className="bg-lime text-black font-athletic text-lg px-8 py-4 font-black shadow-neon hover:bg-lime/90 flex items-center gap-2"
+            >
+              <Plus className="w-5 h-5 stroke-[3]" />
+              <span>CREATE A MATCH</span>
+            </Button>
+          </Link>
+        </div>
+
+        {/* Filters and Controls Bar */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          
+          {/* Status Tabs */}
+          <div className="flex rounded-2xl bg-neutral-900 p-1 border border-neutral-800">
+            {(["OPEN", "ALL", "COMPLETED"] as const).map((tab) => (
               <button
-                key={div}
-                onClick={() => setFilterDiv(div)}
-                className={`px-4 py-2 rounded-lg font-athletic text-xs tracking-wider transition-all ${
-                  filterDiv === div
-                    ? "bg-lime text-black font-extrabold shadow-neon-sm"
+                key={tab}
+                onClick={() => setActiveTab(tab)}
+                className={`px-5 py-2.5 rounded-xl font-athletic text-xs tracking-wider transition-all ${
+                  activeTab === tab
+                    ? "bg-lime text-black font-black shadow-neon-sm"
                     : "text-neutral-400 hover:text-white"
                 }`}
               >
-                {div}
+                {tab === "OPEN" ? "⚡ OPEN FIXTURES" : tab === "COMPLETED" ? "🏆 COMPLETED SCORES" : "ALL MATCHES"}
               </button>
             ))}
           </div>
-        </div>
 
-        {/* Match Cards List */}
-        <div className="space-y-4">
-          {filteredMatches.map((match) => (
-            <div
-              key={match.id}
-              className="rounded-3xl bg-[#121212] border border-neutral-800 p-6 shadow-xl hover:border-lime/40 transition-all"
-            >
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-                
-                {/* Meta info */}
-                <div className="lg:col-span-3 space-y-1 text-xs text-neutral-400">
-                  <div className="flex items-center gap-2">
-                    <span className="font-bold text-lime uppercase bg-lime/10 px-2 py-0.5 rounded border border-lime/20">
-                      {match.division}
-                    </span>
-                    <span className="text-emerald-400 font-bold uppercase">COMPLETED</span>
-                  </div>
-                  <div className="flex items-center gap-1.5 pt-1">
-                    <Calendar className="w-3.5 h-3.5 text-neutral-500" />
-                    <span>{match.date} @ {match.time}</span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <MapPin className="w-3.5 h-3.5 text-neutral-500" />
-                    <span>{match.court}</span>
-                  </div>
-                </div>
-
-                {/* Teams & Scorecard */}
-                <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-11 gap-4 items-center bg-neutral-900/90 p-4 rounded-2xl border border-neutral-800">
-                  
-                  {/* Team 1 */}
-                  <div className="sm:col-span-4 text-left sm:text-right">
-                    <div
-                      className={`font-athletic text-xl ${
-                        match.winnerId === match.team1.id
-                          ? "text-lime font-black"
-                          : "text-neutral-300"
-                      }`}
-                    >
-                      {match.team1.name}
-                    </div>
-                    <div className="text-[11px] text-neutral-400 truncate">
-                      {match.team1.players.map((p) => p.name).join(" & ")}
-                    </div>
-                  </div>
-
-                  {/* Sets Score Box */}
-                  <div className="sm:col-span-3 text-center py-2 px-3 bg-neutral-950 rounded-xl border border-neutral-800">
-                    <div className="font-athletic text-2xl text-white tracking-widest font-extrabold">
-                      {match.score}
-                    </div>
-                    <div className="text-[9px] text-neutral-500 uppercase tracking-widest mt-0.5">
-                      FINAL SETS
-                    </div>
-                  </div>
-
-                  {/* Team 2 */}
-                  <div className="sm:col-span-4 text-left">
-                    <div
-                      className={`font-athletic text-xl ${
-                        match.winnerId === match.team2.id
-                          ? "text-lime font-black"
-                          : "text-neutral-300"
-                      }`}
-                    >
-                      {match.team2.name}
-                    </div>
-                    <div className="text-[11px] text-neutral-400 truncate">
-                      {match.team2.players.map((p) => p.name).join(" & ")}
-                    </div>
-                  </div>
-
-                </div>
-
-                {/* Winner Callout */}
-                <div className="lg:col-span-2 text-left lg:text-right space-y-1">
-                  <div className="text-[10px] text-neutral-400 uppercase font-semibold">WINNER (+3 PTS)</div>
-                  <div className="font-athletic text-lg text-lime font-bold">
-                    {match.winnerName}
-                  </div>
-                  <div className="text-[11px] text-neutral-500">Duration: {match.durationMinutes} mins</div>
-                </div>
-
-              </div>
+          {/* Skill Level Filters */}
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-bold text-neutral-400 uppercase tracking-wider hidden sm:inline">
+              Skill Level:
+            </span>
+            <div className="flex items-center gap-1.5 bg-neutral-900 p-1 rounded-xl border border-neutral-800">
+              {["ALL", "BEGINNER", "INTERMEDIATE"].map((lvl) => (
+                <button
+                  key={lvl}
+                  onClick={() => setFilterLevel(lvl)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                    filterLevel === lvl
+                      ? "bg-neutral-800 text-lime border border-neutral-700"
+                      : "text-neutral-400 hover:text-white"
+                  }`}
+                >
+                  {lvl}
+                </button>
+              ))}
             </div>
-          ))}
+          </div>
         </div>
+
+        {/* Match Cards Grid */}
+        {filteredMatches.length === 0 ? (
+          <div className="p-12 text-center rounded-3xl bg-[#121212] border border-neutral-800 space-y-4">
+            <div className="w-16 h-16 rounded-2xl bg-neutral-900 text-neutral-600 flex items-center justify-center mx-auto text-2xl font-athletic">
+              🎾
+            </div>
+            <h3 className="font-athletic text-2xl text-white">NO MATCHES FOUND</h3>
+            <p className="text-xs text-neutral-400 max-w-sm mx-auto">
+              No matches match your active filters. Be the first to create an open match on our courts!
+            </p>
+            <Link href="/matches/create" className="inline-block pt-2">
+              <Button size="md" className="bg-lime text-black font-extrabold text-xs">
+                CREATE NEW MATCH
+              </Button>
+            </Link>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredMatches.map((match) => (
+              <MatchCard
+                key={match.id}
+                match={match}
+                onJoinClick={(m) => setSelectedMatchForJoin(m)}
+                onShareClick={(m) => setSelectedMatchForShare(m)}
+              />
+            ))}
+          </div>
+        )}
 
       </div>
+
+      {/* Join Match Modal */}
+      {selectedMatchForJoin && (
+        <JoinMatchModal
+          isOpen={!!selectedMatchForJoin}
+          onClose={() => setSelectedMatchForJoin(null)}
+          match={selectedMatchForJoin}
+          onJoinSuccess={handleJoinSuccess}
+        />
+      )}
+
+      {/* Share Card Modal */}
+      {selectedMatchForShare && (
+        <MatchShareModal
+          isOpen={!!selectedMatchForShare}
+          onClose={() => setSelectedMatchForShare(null)}
+          match={selectedMatchForShare}
+        />
+      )}
     </div>
   );
 }

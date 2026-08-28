@@ -13,13 +13,13 @@ import {
 } from "./types";
 import { logAdminAction } from "./audit-logger";
 
-const CMS_STORAGE_KEY = "tpr_cms_state_v1";
+const CMS_STORAGE_KEY = "tpr_cms_state_v2";
 
 // 1. Initial Site Settings
 export const DEFAULT_SITE_SETTINGS: SiteSettingsConfig = {
   clubName: "The Padel Range",
   tagline: "PLAY. COMPETE. CLIMB.",
-  description: "Faisalabad's premier championship padel club. Built for players who want to play more, improve faster and compete on professional panoramic courts.",
+  description: "Faisalabad's premier championship padel club. Built for players who want to create matches, join competitive games, and climb the club ladder.",
   phone: "+92 323 2020050",
   altPhone: "+92 327 7744474",
   email: "info@thepadelrange.com",
@@ -31,9 +31,9 @@ export const DEFAULT_SITE_SETTINGS: SiteSettingsConfig = {
   openingHoursWeekday: "06:00 AM – 01:00 AM",
   openingHoursWeekend: "06:00 AM – 01:00 AM",
   specialClosure: {
-    date: "2026-08-26",
+    date: "2026-08-28",
     isClosed: false,
-    reason: "No special closures today. Regular championship play open.",
+    reason: "No special closures today. Regular championship match play open.",
   },
   social: {
     instagram: "https://instagram.com/thepadelrange",
@@ -49,23 +49,23 @@ export const DEFAULT_SITE_SETTINGS: SiteSettingsConfig = {
   },
 };
 
-// 2. Initial Feature Flags
+// 2. Initial Feature Flags (Phase 1 Match-First Platform)
 export const DEFAULT_FEATURE_FLAGS: FeatureFlagConfig = {
-  courtBooking: true,
+  playerProfiles: true,
+  createMatch: true,
+  openMatches: true,
   ladder: true,
   beginnerDivision: true,
   intermediateDivision: true,
-  challenges: true,
   rankings: true,
+  loyaltyProgram: true,
   coaching: true,
   events: true,
   tournaments: true,
   membership: true,
-  onlinePayments: true,
   shop: true,
   news: true,
   gallery: true,
-  playerAccounts: true,
   maintenanceMode: false,
 };
 
@@ -73,10 +73,10 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlagConfig = {
 export const DEFAULT_ANNOUNCEMENTS: AnnouncementItem[] = [
   {
     id: "ann-1",
-    title: "🔥 THE PADEL RANGE CUP 2026 — REGISTRATION OPEN (PKR 50,000 PRIZE POOL)",
-    badge: "TOURNAMENT",
-    linkText: "REGISTER NOW",
-    linkUrl: "/events",
+    title: "🎾 CREATE MATCHES & JOIN OPEN SLOTS — AUGUST LOYALTY REWARDS LIVE NOW",
+    badge: "MATCH PLATFORM",
+    linkText: "CREATE MATCH",
+    linkUrl: "/matches/create",
     isEnabled: true,
     priority: "HIGH",
     targetDevice: "ALL",
@@ -89,15 +89,14 @@ export const DEFAULT_NAVIGATION: NavigationItem[] = [
   {
     id: "nav-2",
     title: "Play",
-    href: "/booking",
+    href: "/matches",
     isVisible: true,
     order: 2,
     children: [
-      { id: "sub-1", title: "Book a Court", href: "/booking", desc: "Reserve championship panoramic courts", isVisible: true },
-      { id: "sub-2", title: "Padel Ladder", href: "/ladder", desc: "Climb Beginner & Intermediate ladders", isVisible: true },
-      { id: "sub-3", title: "Rankings", href: "/rankings", desc: "Official club standings & leaderboards", isVisible: true },
-      { id: "sub-4", title: "Challenges", href: "/challenges", desc: "Issue and accept ranked matches", isVisible: true },
-      { id: "sub-5", title: "Matches", href: "/matches", desc: "Live scores and match histories", isVisible: true },
+      { id: "sub-1", title: "Create a Match", href: "/matches/create", desc: "Set time, court & invite players", isVisible: true },
+      { id: "sub-2", title: "Open Matches", href: "/matches", desc: "Browse and join available slots", isVisible: true },
+      { id: "sub-3", title: "Padel Ladder", href: "/ladder", desc: "Climb Beginner & Intermediate ladders", isVisible: true },
+      { id: "sub-4", title: "Official Rankings", href: "/rankings", desc: "Official club standings & leaderboards", isVisible: true },
     ],
   },
   { id: "nav-3", title: "Coaching", href: "/coaching", isVisible: true, order: 3 },
@@ -117,16 +116,16 @@ export const DEFAULT_HOMEPAGE_SECTIONS: HomepageSectionConfig[] = [
     description: "Main above-the-fold headline, background court photography, and primary CTA buttons.",
     sortOrder: 1,
     isVisible: true,
-    lastUpdated: "26 Aug 2026, 15:20",
+    lastUpdated: "28 Aug 2026, 18:00",
     content: {
       headingLine1: "PLAY.",
       headingLine2: "COMPETE.",
       headingLine3: "CLIMB.",
-      subheading: "Faisalabad's premier padel community built for players who want to play more, improve faster with professional coaching, and climb the club ladder.",
+      subheading: "Faisalabad's premier padel community. Create matches in seconds, generate shareable WhatsApp cards, invite players, and earn monthly loyalty rewards.",
       locationBadge: "CANAL VILLAS RD · FAISALABAD",
       bgImageUrl: "https://images.unsplash.com/photo-1554068865-24cecd4e34b8?w=1800&auto=format&fit=crop&q=80",
-      primaryButtonLabel: "BOOK A COURT",
-      primaryButtonUrl: "/booking",
+      primaryButtonLabel: "CREATE A MATCH",
+      primaryButtonUrl: "/matches/create",
       secondaryButtonLabel: "JOIN THE LADDER",
       secondaryButtonUrl: "/ladder",
       overlayOpacity: 70,
@@ -136,12 +135,12 @@ export const DEFAULT_HOMEPAGE_SECTIONS: HomepageSectionConfig[] = [
     id: "sec-quick-actions",
     name: "Quick Action Bar",
     title: "Fast Mobile Shortcuts",
-    description: "Direct action pills for Book Court, Ladder, Coaching, Rankings, and Events.",
+    description: "Direct action pills for Create Match, Open Matches, Ladder, Loyalty, and Coaching.",
     sortOrder: 2,
     isVisible: true,
-    lastUpdated: "26 Aug 2026, 14:00",
+    lastUpdated: "28 Aug 2026, 18:00",
     content: {
-      items: ["BOOK A COURT", "JOIN THE LADDER", "VIEW RANKINGS", "BOOK COACHING", "VIEW EVENTS"],
+      items: ["CREATE MATCH", "OPEN MATCHES", "PADEL LADDER", "LOYALTY PROGRAM", "COACHING CLINIC"],
     },
   },
   {
@@ -151,30 +150,44 @@ export const DEFAULT_HOMEPAGE_SECTIONS: HomepageSectionConfig[] = [
     description: "Play, Compete, Improve, Connect core feature blocks.",
     sortOrder: 3,
     isVisible: true,
-    lastUpdated: "26 Aug 2026, 14:00",
+    lastUpdated: "28 Aug 2026, 18:00",
     content: {
-      p1Title: "PLAY",
-      p1Desc: "World-class panoramic glass courts with Mondo Supercourt turf and flicker-free lighting.",
-      p2Title: "COMPETE",
-      p2Desc: "Official competitive ladder with Beginner and Intermediate divisions updated weekly.",
-      p3Title: "IMPROVE",
-      p3Desc: "Personalized technique correction and shot analysis with certified coaches.",
-      p4Title: "CONNECT",
-      p4Desc: "Faisalabad's active padel community with social nights, leagues, and tournaments.",
+      p1Title: "MATCH CREATION",
+      p1Desc: "Publish match fixtures with your desired date, court, and level. Share instant WhatsApp invite cards.",
+      p2Title: "RATED LADDER",
+      p2Desc: "Official competitive Elo rating updates after every verified match result submission.",
+      p3Title: "MONTHLY LOYALTY",
+      p3Desc: "Every verified completed game counts towards free court hours and exclusive vouchers.",
+      p4Title: "COACHING & COMMUNITY",
+      p4Desc: "Technique masterclasses with Coach Sajjad and vibrant weekend Americano tournaments.",
     },
   },
   {
-    id: "sec-booking",
-    name: "Court Booking Engine Preview",
-    title: "Interactive Court Scheduler",
-    description: "Live court selector (Court 01-04), date pills, duration picker, and direct reservation modal.",
+    id: "sec-matches-preview",
+    name: "Open Matches Showcase",
+    title: "Live Match Opportunities",
+    description: "Real-time open match cards with available player slots, levels, and instant join buttons.",
     sortOrder: 4,
     isVisible: true,
-    lastUpdated: "26 Aug 2026, 15:00",
+    lastUpdated: "28 Aug 2026, 18:00",
     content: {
-      badge: "CHAMPIONSHIP COURTS SCHEDULER",
-      headline: "BOOK YOUR COURT",
-      subheadline: "Floodlights included in all evening slots until 01:00 AM",
+      badge: "LIVE COMMUNITY FIXTURES",
+      headline: "OPEN MATCHES & AVAILABLE SLOTS",
+      subheadline: "Join active player slots or create your own custom doubles fixture",
+    },
+  },
+  {
+    id: "sec-loyalty-preview",
+    name: "Loyalty Program Showcase",
+    title: "Play More, Earn More",
+    description: "Monthly milestone rewards: 10 games for Free Hour, 12 games for 20% Voucher, 15 games for 50% Voucher.",
+    sortOrder: 5,
+    isVisible: true,
+    lastUpdated: "28 Aug 2026, 18:00",
+    content: {
+      badge: "PADEL RANGE LOYALTY PROGRAM",
+      headline: "THE MORE YOU PLAY, THE MORE YOU GET REWARDED",
+      subheadline: "Verified completed matches automatically unlock free court hours and shop perks every month.",
     },
   },
   {
@@ -182,23 +195,23 @@ export const DEFAULT_HOMEPAGE_SECTIONS: HomepageSectionConfig[] = [
     name: "Padel Ladder Standings",
     title: "Beginner & Intermediate Rankings",
     description: "Leaderboard preview with trend movement indicators, points, and challenge actions.",
-    sortOrder: 5,
+    sortOrder: 6,
     isVisible: true,
-    lastUpdated: "26 Aug 2026, 14:30",
+    lastUpdated: "28 Aug 2026, 18:00",
     content: {
       badge: "OFFICIAL CLUB COMPETITION",
       headline: "THE PADEL LADDER",
-      subtitle: "Play. Challenge. Win. Climb. Ranked divisions updated weekly.",
+      subtitle: "Play. Challenge. Win. Climb. Ranked divisions updated from official match results.",
     },
   },
   {
     id: "sec-coaching",
     name: "Coach Sajjad Showcase",
     title: "Private Coaching Promotion",
-    description: "Coach Sajjad technique masterclass with Rs. 5,000 package deal breakdown and booking flow.",
-    sortOrder: 6,
+    description: "Coach Sajjad technique masterclass with Rs. 5,000 package deal breakdown.",
+    sortOrder: 7,
     isVisible: true,
-    lastUpdated: "26 Aug 2026, 14:00",
+    lastUpdated: "28 Aug 2026, 18:00",
     content: {
       badge: "MASTER YOUR TECHNIQUE",
       headline: "PRIVATE COACHING WITH COACH SAJJAD",
@@ -211,9 +224,9 @@ export const DEFAULT_HOMEPAGE_SECTIONS: HomepageSectionConfig[] = [
     name: "Upcoming Events & Tournaments",
     title: "The Padel Range Cup & Leagues",
     description: "Tournament cards with entry fees, prize pools, and registration buttons.",
-    sortOrder: 7,
+    sortOrder: 8,
     isVisible: true,
-    lastUpdated: "26 Aug 2026, 14:00",
+    lastUpdated: "28 Aug 2026, 18:00",
     content: {
       badge: "COMPETITIONS & COMMUNITY",
       headline: "UPCOMING EVENTS & TOURNAMENTS",
@@ -224,9 +237,9 @@ export const DEFAULT_HOMEPAGE_SECTIONS: HomepageSectionConfig[] = [
     name: "Club Gallery & Venue Atmosphere",
     title: "Photo Showcase Grid",
     description: "High-resolution court, night play, tournament, and player atmosphere grid.",
-    sortOrder: 8,
+    sortOrder: 9,
     isVisible: true,
-    lastUpdated: "26 Aug 2026, 14:00",
+    lastUpdated: "28 Aug 2026, 18:00",
     content: {
       badge: "CLUBHOUSE & VENUE ATMOSPHERE",
       headline: "THE RANGE EXPERIENCE",
@@ -237,25 +250,12 @@ export const DEFAULT_HOMEPAGE_SECTIONS: HomepageSectionConfig[] = [
     name: "Location & Google Map",
     title: "Canal Villas Road Location",
     description: "Official address, opening hours, amenities, and interactive dark Google Map.",
-    sortOrder: 9,
+    sortOrder: 10,
     isVisible: true,
-    lastUpdated: "26 Aug 2026, 14:00",
+    lastUpdated: "28 Aug 2026, 18:00",
     content: {
       badge: "EAST CANAL ROAD · FAISALABAD",
       headline: "LOCATION & DIRECTIONS",
-    },
-  },
-  {
-    id: "sec-cta",
-    name: "Final Athletic Call to Action",
-    title: "Join Faisalabad's Padel Community",
-    description: "High-impact closing banner with Book Court, Ladder, and WhatsApp buttons.",
-    sortOrder: 10,
-    isVisible: true,
-    lastUpdated: "26 Aug 2026, 14:00",
-    content: {
-      badge: "READY TO ELEVATE YOUR GAME?",
-      headline: "JOIN FAISALABAD'S PADEL COMMUNITY TODAY",
     },
   },
 ];
@@ -267,42 +267,64 @@ export const DEFAULT_PAGES: PageRecord[] = [
     slug: "/",
     title: "Home",
     status: "PUBLISHED",
-    lastUpdated: "26 Aug 2026, 15:20",
+    lastUpdated: "28 Aug 2026, 18:00",
     updatedBy: "Muhammad Ali (Admin)",
-    publishedAt: "26 Aug 2026, 15:20",
+    publishedAt: "28 Aug 2026, 18:00",
     viewsCount: 4230,
-    seoTitle: "The Padel Range | Official Professional Padel Club Faisalabad",
-    seoDescription: "Play, compete and climb at The Padel Range Faisalabad. 4 championship panoramic courts, official ladder leagues, and elite coaching on East Canal Road.",
+    seoTitle: "The Padel Range | Official Match Creation & Padel Club Faisalabad",
+    seoDescription: "Create matches, invite players with WhatsApp cards, compete on the official ladder, and unlock monthly loyalty rewards at The Padel Range Faisalabad.",
     content: { sectionsCount: 10 },
     versions: [
       {
         versionNumber: 1,
         status: "PUBLISHED",
         content: { sectionsCount: 10 },
-        savedAt: "26 Aug 2026, 15:20",
+        savedAt: "28 Aug 2026, 18:00",
         savedBy: "Muhammad Ali (Admin)",
       },
     ],
   },
   {
-    id: "page-booking",
-    slug: "/booking",
-    title: "Court Booking",
+    id: "page-create-match",
+    slug: "/matches/create",
+    title: "Create a Match",
     status: "PUBLISHED",
-    lastUpdated: "26 Aug 2026, 14:15",
-    updatedBy: "Tariq Mahmood",
-    publishedAt: "26 Aug 2026, 14:15",
-    viewsCount: 2890,
-    seoTitle: "Book a Padel Court in Faisalabad | The Padel Range",
-    seoDescription: "Reserve panoramic championship padel courts in Faisalabad. Real-time availability, floodlit nighttime slots, and rental rackets available.",
-    content: { defaultDuration: 90 },
+    lastUpdated: "28 Aug 2026, 18:00",
+    updatedBy: "Muhammad Ali (Admin)",
+    publishedAt: "28 Aug 2026, 18:00",
+    viewsCount: 1950,
+    seoTitle: "Create a Padel Match | The Padel Range Faisalabad",
+    seoDescription: "Set your match date, time, court, level, and player count. Instantly generate shareable WhatsApp match cards and public join links.",
+    content: { defaultPlayers: 4 },
     versions: [
       {
         versionNumber: 1,
         status: "PUBLISHED",
-        content: { defaultDuration: 90 },
-        savedAt: "26 Aug 2026, 14:15",
-        savedBy: "Tariq Mahmood",
+        content: { defaultPlayers: 4 },
+        savedAt: "28 Aug 2026, 18:00",
+        savedBy: "Muhammad Ali (Admin)",
+      },
+    ],
+  },
+  {
+    id: "page-matches",
+    slug: "/matches",
+    title: "Open Matches & Results",
+    status: "PUBLISHED",
+    lastUpdated: "28 Aug 2026, 18:00",
+    updatedBy: "Muhammad Ali (Admin)",
+    publishedAt: "28 Aug 2026, 18:00",
+    viewsCount: 3100,
+    seoTitle: "Open Padel Matches & Scores | The Padel Range",
+    seoDescription: "Find open match slots in Faisalabad, join competitive games, and view verified match scores and histories.",
+    content: { defaultFilter: "ALL" },
+    versions: [
+      {
+        versionNumber: 1,
+        status: "PUBLISHED",
+        content: { defaultFilter: "ALL" },
+        savedAt: "28 Aug 2026, 18:00",
+        savedBy: "Muhammad Ali (Admin)",
       },
     ],
   },
@@ -311,19 +333,19 @@ export const DEFAULT_PAGES: PageRecord[] = [
     slug: "/ladder",
     title: "Padel Ladder",
     status: "PUBLISHED",
-    lastUpdated: "26 Aug 2026, 13:00",
+    lastUpdated: "28 Aug 2026, 18:00",
     updatedBy: "Muhammad Ali (Admin)",
-    publishedAt: "26 Aug 2026, 13:00",
+    publishedAt: "28 Aug 2026, 18:00",
     viewsCount: 3120,
-    seoTitle: "Official Padel Ladder & Rankings | The Padel Range Faisalabad",
-    seoDescription: "Climb the Beginner & Intermediate padel ladder rankings at The Padel Range. Issue challenges, win matches, and track team win rates.",
+    seoTitle: "Official Padel Ladder & Standings | The Padel Range Faisalabad",
+    seoDescription: "Climb the Beginner & Intermediate padel ladder rankings at The Padel Range. Verified ratings and monthly standings.",
     content: { activeSeason: "Season 1 (Autumn 2026)" },
     versions: [
       {
         versionNumber: 1,
         status: "PUBLISHED",
         content: { activeSeason: "Season 1" },
-        savedAt: "26 Aug 2026, 13:00",
+        savedAt: "28 Aug 2026, 18:00",
         savedBy: "Muhammad Ali (Admin)",
       },
     ],
@@ -333,19 +355,19 @@ export const DEFAULT_PAGES: PageRecord[] = [
     slug: "/coaching",
     title: "Coaching & Clinics",
     status: "PUBLISHED",
-    lastUpdated: "26 Aug 2026, 12:45",
+    lastUpdated: "28 Aug 2026, 18:00",
     updatedBy: "Coach Sajjad",
-    publishedAt: "26 Aug 2026, 12:45",
+    publishedAt: "28 Aug 2026, 18:00",
     viewsCount: 1740,
     seoTitle: "Professional Padel Coaching with Coach Sajjad | The Padel Range",
-    seoDescription: "Master your padel shots, bandeja, vibora, and court positioning with certified Coach Sajjad in Faisalabad. 1-on-1 and group clinics available.",
+    seoDescription: "Master your padel shots, bandeja, vibora, and court positioning with certified Coach Sajjad in Faisalabad.",
     content: { promoRate: 5000 },
     versions: [
       {
         versionNumber: 1,
         status: "PUBLISHED",
         content: { promoRate: 5000 },
-        savedAt: "26 Aug 2026, 12:45",
+        savedAt: "28 Aug 2026, 18:00",
         savedBy: "Coach Sajjad",
       },
     ],
@@ -355,9 +377,9 @@ export const DEFAULT_PAGES: PageRecord[] = [
     slug: "/events",
     title: "Events & Tournaments",
     status: "PUBLISHED",
-    lastUpdated: "26 Aug 2026, 11:30",
+    lastUpdated: "28 Aug 2026, 18:00",
     updatedBy: "Muhammad Ali (Admin)",
-    publishedAt: "26 Aug 2026, 11:30",
+    publishedAt: "28 Aug 2026, 18:00",
     viewsCount: 1980,
     seoTitle: "Padel Tournaments & Community Events | The Padel Range",
     seoDescription: "Register for upcoming padel tournaments, cup championships, and social weekend leagues in Faisalabad.",
@@ -367,7 +389,7 @@ export const DEFAULT_PAGES: PageRecord[] = [
         versionNumber: 1,
         status: "PUBLISHED",
         content: { featuredCup: "The Padel Range Cup" },
-        savedAt: "26 Aug 2026, 11:30",
+        savedAt: "28 Aug 2026, 18:00",
         savedBy: "Muhammad Ali (Admin)",
       },
     ],
@@ -377,19 +399,19 @@ export const DEFAULT_PAGES: PageRecord[] = [
     slug: "/membership",
     title: "Membership Plans",
     status: "PUBLISHED",
-    lastUpdated: "26 Aug 2026, 10:00",
+    lastUpdated: "28 Aug 2026, 18:00",
     updatedBy: "Muhammad Ali (Admin)",
-    publishedAt: "26 Aug 2026, 10:00",
+    publishedAt: "28 Aug 2026, 18:00",
     viewsCount: 890,
     seoTitle: "Club Membership Plans & Benefits | The Padel Range",
-    seoDescription: "Join The Padel Range VIP & Player membership tiers for court discounts, priority booking, and free guest passes.",
-    content: { plansCount: 4 },
+    seoDescription: "Join The Padel Range VIP & Player membership tiers for profile verification, monthly loyalty perks, and tournament priority.",
+    content: { plansCount: 2 },
     versions: [
       {
         versionNumber: 1,
         status: "PUBLISHED",
-        content: { plansCount: 4 },
-        savedAt: "26 Aug 2026, 10:00",
+        content: { plansCount: 2 },
+        savedAt: "28 Aug 2026, 18:00",
         savedBy: "Muhammad Ali (Admin)",
       },
     ],
@@ -399,9 +421,9 @@ export const DEFAULT_PAGES: PageRecord[] = [
     slug: "/shop",
     title: "Pro Shop (SportEQ)",
     status: "PUBLISHED",
-    lastUpdated: "26 Aug 2026, 09:30",
+    lastUpdated: "28 Aug 2026, 18:00",
     updatedBy: "Tariq Mahmood",
-    publishedAt: "26 Aug 2026, 09:30",
+    publishedAt: "28 Aug 2026, 18:00",
     viewsCount: 1450,
     seoTitle: "Padel Pro Shop & Equipment | The Padel Range Faisalabad",
     seoDescription: "Shop premium padel rackets, Wilson/Babolat balls, bags, and club apparel at The Padel Range Pro Shop.",
@@ -411,7 +433,7 @@ export const DEFAULT_PAGES: PageRecord[] = [
         versionNumber: 1,
         status: "PUBLISHED",
         content: { featuredBrand: "SportEQ" },
-        savedAt: "26 Aug 2026, 09:30",
+        savedAt: "28 Aug 2026, 18:00",
         savedBy: "Tariq Mahmood",
       },
     ],
@@ -421,9 +443,9 @@ export const DEFAULT_PAGES: PageRecord[] = [
     slug: "/about",
     title: "About The Club",
     status: "PUBLISHED",
-    lastUpdated: "25 Aug 2026, 16:00",
+    lastUpdated: "28 Aug 2026, 18:00",
     updatedBy: "Muhammad Ali (Admin)",
-    publishedAt: "25 Aug 2026, 16:00",
+    publishedAt: "28 Aug 2026, 18:00",
     viewsCount: 1200,
     seoTitle: "About Us | The Padel Range Faisalabad",
     seoDescription: "The story, mission, and world-class vision behind The Padel Range — Faisalabad's premier sports club.",
@@ -433,7 +455,7 @@ export const DEFAULT_PAGES: PageRecord[] = [
         versionNumber: 1,
         status: "PUBLISHED",
         content: { mission: "Grow championship padel" },
-        savedAt: "25 Aug 2026, 16:00",
+        savedAt: "28 Aug 2026, 18:00",
         savedBy: "Muhammad Ali (Admin)",
       },
     ],
@@ -443,9 +465,9 @@ export const DEFAULT_PAGES: PageRecord[] = [
     slug: "/facilities",
     title: "Facilities & Courts",
     status: "PUBLISHED",
-    lastUpdated: "25 Aug 2026, 14:00",
+    lastUpdated: "28 Aug 2026, 18:00",
     updatedBy: "Muhammad Ali (Admin)",
-    publishedAt: "25 Aug 2026, 14:00",
+    publishedAt: "28 Aug 2026, 18:00",
     viewsCount: 980,
     seoTitle: "Championship Courts & Clubhouse Facilities | The Padel Range",
     seoDescription: "Explore our Mondo Supercourt XN turf, 1000 Lux LED stadium lighting, luxury lounge cafe, and pro lockers.",
@@ -455,7 +477,7 @@ export const DEFAULT_PAGES: PageRecord[] = [
         versionNumber: 1,
         status: "PUBLISHED",
         content: { courtsCount: 4 },
-        savedAt: "25 Aug 2026, 14:00",
+        savedAt: "28 Aug 2026, 18:00",
         savedBy: "Muhammad Ali (Admin)",
       },
     ],
@@ -465,19 +487,19 @@ export const DEFAULT_PAGES: PageRecord[] = [
     slug: "/gallery",
     title: "Photo Gallery",
     status: "PUBLISHED",
-    lastUpdated: "25 Aug 2026, 12:00",
+    lastUpdated: "28 Aug 2026, 18:00",
     updatedBy: "Hamza Staff",
-    publishedAt: "25 Aug 2026, 12:00",
+    publishedAt: "28 Aug 2026, 18:00",
     viewsCount: 760,
     seoTitle: "Photo Gallery & Club Atmosphere | The Padel Range",
     seoDescription: "Night padel matches, tournament action, coaching clinics, and community moments at The Padel Range.",
-    content: { photosCount: 6 },
+    content: { photosCount: 2 },
     versions: [
       {
         versionNumber: 1,
         status: "PUBLISHED",
-        content: { photosCount: 6 },
-        savedAt: "25 Aug 2026, 12:00",
+        content: { photosCount: 2 },
+        savedAt: "28 Aug 2026, 18:00",
         savedBy: "Hamza Staff",
       },
     ],
@@ -487,19 +509,19 @@ export const DEFAULT_PAGES: PageRecord[] = [
     slug: "/news",
     title: "Club News & Updates",
     status: "PUBLISHED",
-    lastUpdated: "25 Aug 2026, 10:00",
+    lastUpdated: "28 Aug 2026, 18:00",
     updatedBy: "Muhammad Ali (Admin)",
-    publishedAt: "25 Aug 2026, 10:00",
+    publishedAt: "28 Aug 2026, 18:00",
     viewsCount: 650,
     seoTitle: "Club News, League Updates & Coaching Tips | The Padel Range",
     seoDescription: "Official club announcements, tournament results, and padel tips from The Padel Range Faisalabad.",
-    content: { articlesCount: 3 },
+    content: { articlesCount: 1 },
     versions: [
       {
         versionNumber: 1,
         status: "PUBLISHED",
-        content: { articlesCount: 3 },
-        savedAt: "25 Aug 2026, 10:00",
+        content: { articlesCount: 1 },
+        savedAt: "28 Aug 2026, 18:00",
         savedBy: "Muhammad Ali (Admin)",
       },
     ],
@@ -509,19 +531,19 @@ export const DEFAULT_PAGES: PageRecord[] = [
     slug: "/faq",
     title: "FAQ",
     status: "PUBLISHED",
-    lastUpdated: "24 Aug 2026, 18:00",
+    lastUpdated: "28 Aug 2026, 18:00",
     updatedBy: "Tariq Mahmood",
-    publishedAt: "24 Aug 2026, 18:00",
+    publishedAt: "28 Aug 2026, 18:00",
     viewsCount: 820,
     seoTitle: "Frequently Asked Questions | The Padel Range",
-    seoDescription: "How booking works, ladder challenge rules, coaching sessions, membership perks, and equipment rental FAQs.",
-    content: { questionsCount: 6 },
+    seoDescription: "How match creation works, WhatsApp sharing, rating calculations, loyalty reward claims, and equipment rental FAQs.",
+    content: { questionsCount: 4 },
     versions: [
       {
         versionNumber: 1,
         status: "PUBLISHED",
-        content: { questionsCount: 6 },
-        savedAt: "24 Aug 2026, 18:00",
+        content: { questionsCount: 4 },
+        savedAt: "28 Aug 2026, 18:00",
         savedBy: "Tariq Mahmood",
       },
     ],
@@ -531,9 +553,9 @@ export const DEFAULT_PAGES: PageRecord[] = [
     slug: "/contact",
     title: "Contact & Directions",
     status: "PUBLISHED",
-    lastUpdated: "24 Aug 2026, 15:00",
+    lastUpdated: "28 Aug 2026, 18:00",
     updatedBy: "Muhammad Ali (Admin)",
-    publishedAt: "24 Aug 2026, 15:00",
+    publishedAt: "28 Aug 2026, 18:00",
     viewsCount: 1600,
     seoTitle: "Contact Us & Location Directions | The Padel Range Faisalabad",
     seoDescription: "Visit The Padel Range on Canal Villas Road, East Canal Road, Faisalabad. Call or WhatsApp +92 323 2020050.",
@@ -543,14 +565,14 @@ export const DEFAULT_PAGES: PageRecord[] = [
         versionNumber: 1,
         status: "PUBLISHED",
         content: { phone: "+92 323 2020050" },
-        savedAt: "24 Aug 2026, 15:00",
+        savedAt: "28 Aug 2026, 18:00",
         savedBy: "Muhammad Ali (Admin)",
       },
     ],
   },
 ];
 
-// 7. Initial Media Library Assets
+// 7. Initial Media Assets
 export const DEFAULT_MEDIA_ASSETS: MediaAsset[] = [
   {
     id: "med-1",
@@ -562,7 +584,7 @@ export const DEFAULT_MEDIA_ASSETS: MediaAsset[] = [
     altText: "The Padel Range Official Logo",
     caption: "Primary Club Crest & Rackets Graphic",
     usedOn: ["Header", "Footer", "Favicon", "Admin Sidebar"],
-    uploadedAt: "26 Aug 2026",
+    uploadedAt: "28 Aug 2026",
   },
   {
     id: "med-2",
@@ -574,31 +596,7 @@ export const DEFAULT_MEDIA_ASSETS: MediaAsset[] = [
     altText: "Coach Sajjad Private Padel Coach",
     caption: "Coach Sajjad Technique & Strategy Masterclass",
     usedOn: ["Homepage Coaching Showcase", "Coaching Page"],
-    uploadedAt: "26 Aug 2026",
-  },
-  {
-    id: "med-3",
-    filename: "championship-center-court-night.jpg",
-    url: "https://images.unsplash.com/photo-1554068865-24cecd4e34b8?w=1800&auto=format&fit=crop&q=80",
-    folder: "Courts",
-    fileSize: "1.2 MB",
-    dimensions: "1920 x 1080",
-    altText: "Floodlit Center Court 01 at Night",
-    caption: "Panoramic Court with Mondo Turf & 1000 Lux LEDs",
-    usedOn: ["Homepage Hero", "Booking Page", "Facilities"],
-    uploadedAt: "26 Aug 2026",
-  },
-  {
-    id: "med-4",
-    filename: "padel-range-cup-poster.jpg",
-    url: "https://images.unsplash.com/photo-1622279457486-62dcc4a431d6?w=1000&auto=format&fit=crop&q=80",
-    folder: "Events",
-    fileSize: "920 KB",
-    dimensions: "1600 x 900",
-    altText: "The Padel Range Cup Tournament Artwork",
-    caption: "Official Tournament Banner & Bracket Poster",
-    usedOn: ["Homepage Events", "Events Detail Page"],
-    uploadedAt: "26 Aug 2026",
+    uploadedAt: "28 Aug 2026",
   },
 ];
 
@@ -642,7 +640,7 @@ export const DEFAULT_ADMIN_USERS: AdminUser[] = [
   },
 ];
 
-// Hook to access and manipulate the centralized CMS store
+// Centralized CMS Store Hook
 export function useCMSStore() {
   const [siteSettings, setSiteSettings] = useState<SiteSettingsConfig>(DEFAULT_SITE_SETTINGS);
   const [featureFlags, setFeatureFlags] = useState<FeatureFlagConfig>(DEFAULT_FEATURE_FLAGS);
@@ -654,7 +652,6 @@ export function useCMSStore() {
   const [adminUsers, setAdminUsers] = useState<AdminUser[]>(DEFAULT_ADMIN_USERS);
   const [mounted, setMounted] = useState(false);
 
-  // Load from localStorage on mount
   useEffect(() => {
     setMounted(true);
     try {
@@ -687,7 +684,6 @@ export function useCMSStore() {
     }
   };
 
-  // 1. Site Settings
   const updateSiteSettings = (newSettings: Partial<SiteSettingsConfig>) => {
     const updated = { ...siteSettings, ...newSettings };
     setSiteSettings(updated);
@@ -699,7 +695,6 @@ export function useCMSStore() {
     });
   };
 
-  // 2. Feature Flags
   const toggleFeature = (key: keyof FeatureFlagConfig, value: boolean) => {
     const updated = { ...featureFlags, [key]: value };
     setFeatureFlags(updated);
@@ -712,7 +707,6 @@ export function useCMSStore() {
     });
   };
 
-  // 3. Announcements
   const updateAnnouncement = (item: AnnouncementItem) => {
     const updated = announcements.map((a) => (a.id === item.id ? item : a));
     setAnnouncements(updated);
@@ -739,7 +733,6 @@ export function useCMSStore() {
     saveToStorage({ announcements: updated });
   };
 
-  // 4. Navigation
   const updateNavigation = (items: NavigationItem[]) => {
     setNavigation(items);
     saveToStorage({ navigation: items });
@@ -749,7 +742,6 @@ export function useCMSStore() {
     });
   };
 
-  // 5. Homepage Sections (Draft -> Publish)
   const saveSectionDraft = (sectionId: string, draftContent: Record<string, any>) => {
     const updated = homepageSections.map((s) => {
       if (s.id === sectionId) {
@@ -808,7 +800,7 @@ export function useCMSStore() {
     saveToStorage({ homepageSections: updated });
     logAdminAction({
       action: "Published All Pending Homepage Drafts",
-      entity: "Publish Center",
+      entity: "Homepage CMS",
     });
   };
 
@@ -819,64 +811,72 @@ export function useCMSStore() {
           ...s,
           draftContent: undefined,
           hasDraftChanges: false,
+          lastUpdated: `Draft discarded ${new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`,
         };
       }
       return s;
     });
     setHomepageSections(updated);
     saveToStorage({ homepageSections: updated });
+    logAdminAction({
+      action: `Discarded Draft for ${sectionId}`,
+      entity: "Homepage CMS",
+    });
   };
 
-  const reorderHomepageSections = (items: HomepageSectionConfig[]) => {
-    const updated = items.map((item, idx) => ({ ...item, sortOrder: idx + 1 }));
-    setHomepageSections(updated);
-    saveToStorage({ homepageSections: updated });
+  const reorderHomepageSections = (reorderedSections: HomepageSectionConfig[]) => {
+    setHomepageSections(reorderedSections);
+    saveToStorage({ homepageSections: reorderedSections });
     logAdminAction({
       action: "Reordered Homepage Sections",
       entity: "Homepage CMS",
     });
   };
 
-  const toggleSectionVisibility = (sectionId: string, isVisible: boolean) => {
-    const updated = homepageSections.map((s) => (s.id === sectionId ? { ...s, isVisible } : s));
+  const toggleSectionVisibility = (sectionId: string, forceVisible?: boolean) => {
+    const updated = homepageSections.map((s) => {
+      if (s.id === sectionId) {
+        return { ...s, isVisible: forceVisible !== undefined ? forceVisible : !s.isVisible };
+      }
+      return s;
+    });
     setHomepageSections(updated);
     saveToStorage({ homepageSections: updated });
     logAdminAction({
-      action: `Set Section ${sectionId} Visibility to ${isVisible ? "VISIBLE" : "HIDDEN"}`,
+      action: `Toggled Visibility for ${sectionId}`,
       entity: "Homepage CMS",
     });
   };
 
-  // 6. Page Records
-  const updatePage = (page: PageRecord) => {
-    const updated = pages.map((p) => (p.id === page.id ? page : p));
+  const updatePage = (pageOrId: string | PageRecord, maybeNewPage?: Partial<PageRecord>) => {
+    const pageId = typeof pageOrId === "string" ? pageOrId : pageOrId.id;
+    const newPage = typeof pageOrId === "string" ? maybeNewPage || {} : pageOrId;
+    const updated = pages.map((p) => {
+      if (p.id === pageId) {
+        return {
+          ...p,
+          ...newPage,
+          lastUpdated: `Updated ${new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`,
+        };
+      }
+      return p;
+    });
     setPages(updated);
     saveToStorage({ pages: updated });
     logAdminAction({
-      action: `Updated Page: ${page.title}`,
-      entity: "Page Manager",
+      action: `Updated Page: ${pageId}`,
+      entity: "Page Manager CMS",
     });
   };
 
   const publishPage = (pageId: string) => {
     const updated = pages.map((p) => {
       if (p.id === pageId) {
-        const newVersionNumber = (p.versions?.length || 0) + 1;
-        const newVersion = {
-          versionNumber: newVersionNumber,
-          status: "PUBLISHED" as const,
-          content: p.draftContent || p.content,
-          savedAt: new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }),
-          savedBy: "Muhammad Ali (Admin)",
-        };
         return {
           ...p,
           status: "PUBLISHED" as const,
-          content: p.draftContent || p.content,
-          draftContent: undefined,
-          publishedAt: "Just now",
-          lastUpdated: "Just now",
-          versions: [newVersion, ...(p.versions || [])],
+          publishedAt: `${new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })}, ${new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`,
+          lastUpdated: `Published ${new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`,
         };
       }
       return p;
@@ -885,27 +885,26 @@ export function useCMSStore() {
     saveToStorage({ pages: updated });
     logAdminAction({
       action: `Published Page: ${pageId}`,
-      entity: "Page Manager",
+      entity: "Page Manager CMS",
     });
   };
 
-  // 7. Media Library
   const addMediaAsset = (asset: MediaAsset) => {
     const updated = [asset, ...mediaAssets];
     setMediaAssets(updated);
     saveToStorage({ mediaAssets: updated });
     logAdminAction({
-      action: `Uploaded Media: ${asset.filename}`,
+      action: `Uploaded Media Asset: ${asset.filename}`,
       entity: "Media Library",
     });
   };
 
-  const deleteMediaAsset = (id: string) => {
-    const updated = mediaAssets.filter((a) => a.id !== id);
+  const deleteMediaAsset = (assetId: string) => {
+    const updated = mediaAssets.filter((m) => m.id !== assetId);
     setMediaAssets(updated);
     saveToStorage({ mediaAssets: updated });
     logAdminAction({
-      action: `Deleted Media Asset: ${id}`,
+      action: `Deleted Media Asset: ${assetId}`,
       entity: "Media Library",
     });
   };
@@ -913,7 +912,6 @@ export function useCMSStore() {
   const pendingDraftsCount = homepageSections.filter((s) => s.hasDraftChanges).length;
 
   return {
-    mounted,
     siteSettings,
     featureFlags,
     announcements,
@@ -922,6 +920,7 @@ export function useCMSStore() {
     pages,
     mediaAssets,
     adminUsers,
+    mounted,
     pendingDraftsCount,
     updateSiteSettings,
     toggleFeature,

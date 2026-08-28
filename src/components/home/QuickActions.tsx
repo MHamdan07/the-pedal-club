@@ -1,15 +1,22 @@
 import React from "react";
 import Link from "next/link";
-import { Calendar, Trophy, Award, UserCheck, Flame, ShoppingBag } from "lucide-react";
+import { Plus, Trophy, Award, UserCheck, Flame, Gift, Users } from "lucide-react";
 
 export function QuickActions() {
   const actions = [
     {
-      title: "BOOK A COURT",
-      subtitle: "Instant court slots & lights",
-      href: "/booking",
-      icon: Calendar,
+      title: "CREATE MATCH",
+      subtitle: "Instant WhatsApp share cards",
+      href: "/matches/create",
+      icon: Plus,
       highlight: true,
+    },
+    {
+      title: "OPEN MATCHES",
+      subtitle: "Join available player slots",
+      href: "/matches",
+      icon: Users,
+      highlight: false,
     },
     {
       title: "PADEL LADDER",
@@ -19,10 +26,10 @@ export function QuickActions() {
       highlight: false,
     },
     {
-      title: "VIEW RANKINGS",
-      subtitle: "Live club leaderboard",
-      href: "/rankings",
-      icon: Award,
+      title: "LOYALTY PROGRAM",
+      subtitle: "Play 10 games → Free hour",
+      href: "/dashboard/loyalty",
+      icon: Gift,
       highlight: false,
     },
     {
@@ -30,13 +37,6 @@ export function QuickActions() {
       subtitle: "Private 1-on-1 sessions",
       href: "/coaching",
       icon: UserCheck,
-      highlight: false,
-    },
-    {
-      title: "TOURNAMENTS",
-      subtitle: "The Padel Range Cup",
-      href: "/events",
-      icon: Flame,
       highlight: false,
     },
   ];
@@ -59,11 +59,11 @@ export function QuickActions() {
               <div
                 className={`w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 transition-colors ${
                   item.highlight
-                    ? "bg-lime text-black"
+                    ? "bg-lime text-black shadow-neon-sm"
                     : "bg-neutral-800 text-lime group-hover:bg-lime group-hover:text-black"
                 }`}
               >
-                <Icon className="w-4 h-4" />
+                <Icon className="w-4 h-4 stroke-[2.5]" />
               </div>
               <div className="min-w-0">
                 <div className="font-athletic text-sm text-white tracking-wider truncate group-hover:text-lime transition-colors">

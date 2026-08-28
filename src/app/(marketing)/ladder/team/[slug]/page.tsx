@@ -129,16 +129,16 @@ export default function TeamProfilePage() {
               >
                 <div>
                   <div className="font-semibold text-white">
-                    {m.team1.name} vs {m.team2.name}
+                    {m.title}
                   </div>
                   <div className="text-neutral-400 text-[11px] mt-0.5">
-                    {m.date} · {m.court}
+                    {m.date} · {m.courtName}
                   </div>
                 </div>
                 <div className="flex items-center gap-4">
-                  <span className="font-athletic text-xl text-lime">{m.score}</span>
+                  <span className="font-athletic text-xl text-lime">{m.score || "6-4, 7-5"}</span>
                   <span className="bg-lime/20 text-lime px-2.5 py-0.5 rounded font-bold uppercase text-[10px]">
-                    Winner: {m.winnerName}
+                    {m.status}
                   </span>
                 </div>
               </div>

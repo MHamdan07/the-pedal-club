@@ -1,13 +1,30 @@
 export type Division = 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED' | 'PRO';
 
-export interface Player {
+export interface PlayerLevel {
   id: string;
   name: string;
+  shortName: string;
+  minRating: number;
+  maxRating: number;
+  description: string;
+  badgeColor: string;
+  sortOrder: number;
+  isActive: boolean;
+}
+
+export interface Player {
+  id: string;
+  username: string;
+  name: string;
+  displayName?: string;
   avatar: string;
-  email: string;
-  phone: string;
+  email?: string;
+  phone?: string;
   division: Division;
-  rating: number; // e.g. 3.5
+  levelId: string;
+  levelName: string;
+  rating: number; // e.g. 1176, 1245
+  previousRating: number;
   rank: number;
   bestRank: number;
   matchesPlayed: number;
@@ -15,74 +32,68 @@ export interface Player {
   losses: number;
   points: number;
   trend: number; // +2, -1, 0
-  preferredSide: 'Left' | 'Right' | 'Both';
-  bio?: string;
-  racket?: string;
-  joinedDate: string;
   recentForm: ('W' | 'L')[];
+  preferredSide: 'Left' | 'Right' | 'Both';
+  handedness?: 'Right' | 'Left' | 'Ambidextrous';
+  racket?: string;
+  bio?: string;
+  isPublic: boolean;
+  joinedDate: string;
 }
 
 export interface Team {
   id: string;
-  slug: string;
   name: string;
+  slug: string;
   division: Division;
   rank: number;
   previousRank: number;
-  trend: number;
   points: number;
+  matchesPlayed: number;
   wins: number;
   losses: number;
-  matchesPlayed: number;
-  winRate: number; // percentage e.g. 88
+  winRate: number;
+  trend: number;
+  joinedDate: string;
   players: Player[];
-  avatar?: string;
-  activeChallengesCount: number;
 }
 
-export type ChallengeStatus = 'PENDING' | 'ACCEPTED' | 'DECLINED' | 'CANCELLED' | 'COMPLETED';
+export type ChallengeStatus = 'PENDING' | 'ACCEPTED' | 'DECLINED' | 'COMPLETED' | 'CANCELLED';
 
 export interface Challenge {
   id: string;
   challengerTeamId: string;
   challengerTeamName: string;
-  challengerRank: number;
-  defenderTeamId: string;
-  defenderTeamName: string;
-  defenderRank: number;
+  challengerRank?: number;
+  defenderTeamId?: string;
+  defenderTeamName?: string;
+  challengedTeamId?: string;
+  challengedTeamName?: string;
+  defenderRank?: number;
   division: Division;
-  date: string;
-  timeSlot: string;
-  court: string;
+  date?: string;
+  timeSlot?: string;
+  proposedDate?: string;
+  proposedTimeSlot?: string;
+  court?: string;
+  courtName?: string;
   status: ChallengeStatus;
-  createdAt: string;
   notes?: string;
+  createdAt: string;
 }
 
-export interface MatchScoreSet {
-  setNumber: number;
-  team1Score: number;
-  team2Score: number;
-  tiebreak?: boolean;
-}
-
-export interface Match {
+export interface RatingHistoryEntry {
   id: string;
-  team1: Team;
-  team2: Team;
-  division: Division;
-  date: string;
-  time: string;
-  court: string;
-  score: string; // e.g. "6-4, 4-6, 10-8"
-  sets: MatchScoreSet[];
-  winnerId: string;
-  winnerName: string;
-  status: 'SCHEDULED' | 'LIVE' | 'COMPLETED' | 'CANCELLED';
-  durationMinutes?: number;
+  playerId: string;
+  matchId?: string;
+  ratingBefore: number;
+  ratingAfter: number;
+  changeAmount: number;
+  reason: string;
+  recordedAt: string;
 }
 
-export type CourtStatus = 'AVAILABLE' | 'BOOKED' | 'MAINTENANCE';
+export type CourtStatus = 'ACTIVE' | 'INACTIVE' | 'MAINTENANCE' | 'HIDDEN';
 
 export interface Court {
   id: string;
@@ -91,47 +102,190 @@ export interface Court {
   type: 'Panoramic Championship' | 'Indoor Pro' | 'Outdoor Ultra';
   surface: 'Mondo Supercourt XN';
   lighting: 'LED Pro 1000 Lux';
+  features: string[];
+  description: string;
   image: string;
   status: CourtStatus;
-  hourlyRate: number; // in PKR e.g. 4000
+  sortOrder?: number;
+  hourlyRate?: number; // displayed as reference value
 }
 
-export interface TimeSlot {
-  id: string;
-  time: string; // e.g. "18:00 - 19:30"
-  startTime: string;
-  endTime: string;
-  available: boolean;
-  courtId: string;
-  price: number;
-  isPeak: boolean;
+export type MatchStatus = 
+  | 'OPEN' 
+  | 'FULL' 
+  | 'IN_PROGRESS' 
+  | 'AWAITING_RESULT' 
+  | 'RESULT_SUBMITTED' 
+  | 'PENDING_CONFIRMATION' 
+  | 'CONFIRMED' 
+  | 'DISPUTED' 
+  | 'CANCELLED' 
+  | 'COMPLETED';
+
+export type MatchType = 'DOUBLES' | 'SINGLES' | 'FRIENDLY' | 'COMPETITIVE' | 'LADDER_CHALLENGE';
+
+export interface MatchPlayerSlot {
+  id?: string;
+  matchId?: string;
+  playerId?: string;
+  playerName?: string;
+  playerUsername?: string;
+  playerAvatar?: string;
+  playerRating?: number;
+  playerLevel?: string;
+  playerLevelName?: string;
+  slotNumber?: number; // 1, 2, 3, 4
+  teamNumber?: number; // 1 or 2
+  team?: 'A' | 'B' | 'TEAM_A' | 'TEAM_B' | string;
+  joinedAt?: string;
+  status: 'CONFIRMED' | 'PENDING' | 'OPEN' | 'EMPTY';
 }
 
-export interface Booking {
+export interface Match {
   id: string;
+  publicCode: string; // e.g. "tHSRPP"
+  title: string;
+  date: string; // e.g. "Thursday, August 20" or "2026-08-20"
+  startTime: string; // e.g. "19:30"
+  endTime: string; // e.g. "21:00"
   courtId: string;
   courtName: string;
-  date: string;
-  startTime: string;
-  endTime: string;
-  durationMinutes: number;
-  playerName: string;
-  playerPhone: string;
-  playerEmail: string;
-  totalPrice: number;
-  status: 'PENDING' | 'CONFIRMED' | 'CANCELLED' | 'COMPLETED';
-  paymentStatus: 'PAID' | 'UNPAID' | 'PARTIAL';
-  paymentMethod: 'CARD' | 'PAYFAST' | 'CASH_AT_VENUE';
-  racketRentalCount?: number;
-  ballCansCount?: number;
+  venueName?: string; // "The Padel Range"
+  matchType: MatchType;
+  maxPlayers: number; // 4 for doubles, 2 for singles
+  levelId: string;
+  levelName: string;
+  isRanked?: boolean;
+  creatorPlayerId?: string;
+  createdByPlayerId?: string;
+  creatorName?: string;
+  createdByName?: string;
+  visibility?: 'PUBLIC' | 'PRIVATE' | string;
+  description?: string;
+  specialNotes?: string;
+  additionalInfo?: string;
+  shareCount?: number;
+  status: MatchStatus;
+  players: MatchPlayerSlot[];
+  result?: MatchResult;
+  resultSubmitted?: boolean;
+  score?: string; // e.g. "6-4, 7-5"
+  winnerTeamNumber?: number; // 1 or 2
+  createdAt?: string;
+}
+
+export interface MatchScoreSet {
+  setNumber?: number;
+  team1Games?: number;
+  team2Games?: number;
+  teamAScore?: number;
+  teamBScore?: number;
+  tiebreakA?: number;
+  tiebreakB?: number;
+  isTiebreak?: boolean;
+}
+
+export interface MatchResult {
+  id: string;
+  matchId: string;
+  submittedByPlayerId: string;
+  winnerTeamNumber?: number;
+  winnerTeam?: 'TEAM_A' | 'TEAM_B';
+  scoreString?: string;
+  set1Score: string; // "6-4"
+  set2Score: string; // "7-5"
+  set3Score?: string; // "10-7"
+  isConfirmed: boolean;
+  confirmedByPlayerId?: string;
+  isDisputed: boolean;
+  disputeNotes?: string;
+  ratingProcessed: boolean;
+  loyaltyProcessed: boolean;
   createdAt: string;
+}
+
+export type LoyaltyRewardType = 
+  | 'FREE_HOUR' 
+  | 'FREE_MATCH'
+  | 'PERCENT_DISCOUNT'
+  | 'DISCOUNT_VOUCHER' 
+  | 'PRO_SHOP_ITEM' 
+  | 'COACHING_SESSION' 
+  | 'CUSTOM'
+  | string;
+
+export interface LoyaltyReward {
+  id: string;
+  tierId: string;
+  rewardType: LoyaltyRewardType;
+  title: string;
+  description: string;
+  valueText: string; // "1 Free Hour", "20% Off"
+  status: 'ACTIVE' | 'CLAIMED' | 'EXPIRED';
+  voucherCode?: string;
+}
+
+export interface LoyaltyTier {
+  id: string;
+  programId: string;
+  gamesRequired: number; // e.g. 10, 12, 15
+  title: string;
+  rewardSummary: string; // "1 Free Hour"
+  badgeIcon: string;
+  sortOrder: number;
+  isActive: boolean;
+  rewards: LoyaltyReward[];
+}
+
+export interface LoyaltyProgram {
+  id: string;
+  title: string;
+  subtitle: string;
+  description: string;
+  buttonText?: string;
+  buttonUrl?: string;
+  cycleType: 'MONTHLY' | string;
+  periodLabel?: string; // "August 2026"
+  isActive?: boolean;
+  tiers: LoyaltyTier[];
+}
+
+export interface PlayerLoyaltyProgress {
+  id?: string;
+  playerId: string;
+  monthCycle?: string; // "2026-08"
+  periodKey?: string;
+  periodLabel?: string;
+  gamesCount?: number;
+  gamesPlayedCount?: number;
+  gamesRemaining?: number;
+  progressPercent?: number;
+  nextTierGamesRequired?: number;
+  currentTierTitle?: string;
+  percentToNextTier?: number;
+  activeRewards?: LoyaltyReward[] | any[];
+  unlockedTierIds?: string[];
+  history?: { periodKey?: string; monthLabel: string; gamesCount: number; rewardsUnlocked: string[] }[];
+  lastUpdated?: string;
+  [key: string]: any;
+}
+
+export interface MatchTemplate {
+  id: string;
+  name?: string;
+  templateName?: string;
+  templateContent?: string;
+  templateText?: string;
+  availableVariables: string[];
+  isDefault: boolean;
+  [key: string]: any;
 }
 
 export interface Coach {
   id: string;
   name: string;
   title: string;
-  role: string;
+  role: 'HEAD COACH' | 'SENIOR PRO' | 'ACADEMY COACH';
   image: string;
   bio: string;
   experienceYears: number;
@@ -184,11 +338,10 @@ export interface MembershipPlan {
   annualPrice: number;
   popular?: boolean;
   features: string[];
-  courtDiscountPercent: number;
-  bookingAdvanceDays: number;
-  freeRacketRentals: boolean;
-  coachingDiscountPercent: number;
-  guestPassesPerMonth: number;
+  freeRacketRentals?: boolean;
+  courtDiscountPercent?: number;
+  coachingDiscountPercent?: number;
+  guestPassesPerMonth?: number;
 }
 
 export interface Product {
@@ -239,5 +392,5 @@ export interface GalleryItem {
 export interface FAQItem {
   question: string;
   answer: string;
-  category: 'Booking' | 'Ladder' | 'Coaching' | 'Equipment' | 'Club Info';
+  category: 'Matches' | 'Ladder' | 'Loyalty' | 'Coaching' | 'Equipment' | 'Club Info';
 }

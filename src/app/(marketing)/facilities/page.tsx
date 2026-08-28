@@ -99,9 +99,9 @@ export default function FacilitiesPage() {
                   ))}
                 </div>
 
-                <Link href="/booking" className="inline-block pt-2">
+                <Link href="/matches/create" className="inline-block pt-2">
                   <Button className="bg-lime text-black font-extrabold text-xs">
-                    EXPERIENCE ON COURT <ArrowRight className="w-3.5 h-3.5 ml-1" />
+                    CREATE MATCH ON COURT <ArrowRight className="w-3.5 h-3.5 ml-1" />
                   </Button>
                 </Link>
               </div>

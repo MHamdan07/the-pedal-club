@@ -84,10 +84,10 @@ export default function UsersAndRolesPage() {
 
   const roleDescriptions: Record<AdminRole, string> = {
     SUPER_ADMIN: "Full unrestricted access to CMS, database, users, and financial logs.",
-    ADMIN: "Full operational access across all pages, ladder, and bookings.",
-    MANAGER: "Manage daily court reservations, ladder disputes, and inventory.",
+    ADMIN: "Full operational access across all pages, ladder, and matches.",
+    MANAGER: "Manage daily club fixtures, ladder disputes, and member progress.",
     CONTENT_EDITOR: "Edit homepage, news, FAQs, gallery, and SEO content.",
-    BOOKING_MANAGER: "Manage court schedule slots, check-ins, and walk-ins only.",
+    MATCH_OFFICIAL: "Moderate open matches, score submissions, and court dispute records.",
     COACH: "Manage coach profile, private packages, and training appointments.",
     STAFF: "Check-in players, review equipment rentals, and view court status.",
   };
@@ -227,9 +227,9 @@ export default function UsersAndRolesPage() {
               >
                 <option value="SUPER_ADMIN">SUPER ADMIN (Full Unrestricted)</option>
                 <option value="ADMIN">ADMIN (Operations & Content)</option>
-                <option value="MANAGER">MANAGER (Bookings & Roster)</option>
+                <option value="MANAGER">MANAGER (Fixtures & Roster)</option>
                 <option value="CONTENT_EDITOR">CONTENT EDITOR (CMS & Blog)</option>
-                <option value="BOOKING_MANAGER">BOOKING MANAGER (Courts Only)</option>
+                <option value="MATCH_OFFICIAL">MATCH OFFICIAL (Results & Disputes)</option>
                 <option value="COACH">COACH (Coaching Portal)</option>
                 <option value="STAFF">STAFF (Check-in Desk)</option>
               </select>

@@ -1,10 +1,11 @@
 import React from "react";
 import Link from "next/link";
-import { Zap, Trophy, MessageCircle, ArrowRight, Sparkles } from "lucide-react";
+import { Zap, Trophy, MessageCircle, ArrowRight, Sparkles, Plus, Users, Gift } from "lucide-react";
 import { HeroSection } from "@/components/home/HeroSection";
 import { QuickActions } from "@/components/home/QuickActions";
 import { WhyPadelRange } from "@/components/home/WhyPadelRange";
-import { CourtBookingPreview } from "@/components/home/CourtBookingPreview";
+import { MatchesOpenPreview } from "@/components/home/MatchesOpenPreview";
+import { LoyaltyPreview } from "@/components/home/LoyaltyPreview";
 import { LadderPreview } from "@/components/home/LadderPreview";
 import { CoachShowcase } from "@/components/home/CoachShowcase";
 import { EventShowcase } from "@/components/home/EventShowcase";
@@ -22,28 +23,31 @@ export default function HomePage() {
       {/* 2. Quick Club Action Bar */}
       <QuickActions />
 
-      {/* 3. Why The Padel Range (4 Pillars: Play, Compete, Improve, Connect) */}
+      {/* 3. Why The Padel Range (Match Creation, Ladder, Loyalty, Coaching) */}
       <WhyPadelRange />
 
-      {/* 4. Court Booking Engine Preview */}
-      <CourtBookingPreview />
+      {/* 4. Open Matches & Player Slots Preview */}
+      <MatchesOpenPreview />
 
-      {/* 5. The Padel Ladder (Beginner & Intermediate Standings) */}
+      {/* 5. Monthly Loyalty Program Preview */}
+      <LoyaltyPreview />
+
+      {/* 6. The Padel Ladder (Beginner & Intermediate Standings) */}
       <LadderPreview />
 
-      {/* 6. Coach Sajjad Masterclass Showcase */}
+      {/* 7. Coach Sajjad Masterclass Showcase */}
       <CoachShowcase />
 
-      {/* 7. Upcoming Events & Tournaments */}
+      {/* 8. Upcoming Events & Tournaments */}
       <EventShowcase />
 
-      {/* 8. Club Gallery & Venue Atmosphere */}
+      {/* 9. Club Gallery & Venue Atmosphere */}
       <GallerySection />
 
-      {/* 9. Location, Amenities & Google Map */}
+      {/* 10. Location, Amenities & Google Map */}
       <LocationMapSection />
 
-      {/* 10. Final High-Impact Athletic Call to Action */}
+      {/* 11. Final High-Impact Athletic Call to Action */}
       <section className="py-24 bg-[#0B0B0B] relative overflow-hidden text-center border-t border-neutral-800">
         <div className="absolute inset-0 bg-radial-lime opacity-30 pointer-events-none" />
         
@@ -59,26 +63,26 @@ export default function HomePage() {
           </h2>
 
           <p className="text-sm sm:text-base text-neutral-300 max-w-xl mx-auto">
-            Book a court with friends, register your pair on the official ladder, or schedule a technique session with Coach Sajjad.
+            Create a match with custom date & court, invite friends via WhatsApp, compete on the official ladder, and unlock free court hours every month.
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-4 pt-4">
-            <Link href="/booking">
+            <Link href="/matches/create">
               <Button
                 size="lg"
-                className="bg-lime text-black font-black px-9 py-4 text-base sm:text-lg shadow-neon"
+                className="bg-lime text-black font-black px-9 py-4 text-base sm:text-lg shadow-neon flex items-center gap-2"
               >
-                <Zap className="w-5 h-5 fill-black mr-2" /> BOOK A COURT NOW
+                <Plus className="w-5 h-5 stroke-[3]" /> CREATE A MATCH
               </Button>
             </Link>
 
-            <Link href="/ladder">
+            <Link href="/matches">
               <Button
                 variant="secondary"
                 size="lg"
-                className="bg-neutral-900 border border-neutral-700 text-white hover:border-lime text-base sm:text-lg px-8 py-4"
+                className="bg-neutral-900 border border-neutral-700 text-white hover:border-lime text-base sm:text-lg px-8 py-4 flex items-center gap-2"
               >
-                <Trophy className="w-5 h-5 text-lime mr-2" /> JOIN THE LADDER
+                <Users className="w-5 h-5 text-lime" /> OPEN MATCHES
               </Button>
             </Link>
 

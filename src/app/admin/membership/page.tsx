@@ -37,7 +37,7 @@ export default function MembershipAdminPage() {
       tagline: p.tagline,
       monthlyPrice: p.monthlyPrice,
       annualPrice: p.annualPrice,
-      courtDiscountPercent: p.courtDiscountPercent,
+      courtDiscountPercent: p.courtDiscountPercent || 0,
     });
   };
 

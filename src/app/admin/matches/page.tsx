@@ -1,60 +1,57 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { 
-  Trophy, 
   CheckCircle2, 
+  Trophy, 
   Calendar, 
   Clock, 
-  Edit3, 
   MapPin, 
-  ShieldCheck,
-  Search
+  Users, 
+  ShieldAlert, 
+  Check, 
+  X, 
+  ExternalLink,
+  Plus,
+  Search,
+  Filter
 } from "lucide-react";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { Button } from "@/components/ui/Button";
-import { Modal } from "@/components/ui/Modal";
 import { MOCK_MATCHES } from "@/lib/mock-data";
 import { Match } from "@/types";
-import { logAdminAction } from "@/lib/cms/audit-logger";
 
-export default function MatchesAdminPage() {
+export default function AdminMatchesPage() {
   const [matches, setMatches] = useState<Match[]>(MOCK_MATCHES);
-  const [editingMatch, setEditingMatch] = useState<Match | null>(null);
-  const [scoreForm, setScoreForm] = useState({
-    score: "",
-    winnerName: "",
-    reason: "",
+  const [activeFilter, setActiveFilter] = useState<string>("ALL");
+  const [actionSuccess, setActionSuccess] = useState<string | null>(null);
+
+  const filteredMatches = matches.filter((m) => {
+    if (activeFilter === "OPEN") return m.status === "OPEN";
+    if (activeFilter === "COMPLETED") return m.status === "COMPLETED";
+    if (activeFilter === "DISPUTED") return m.status === "DISPUTED";
+    return true;
   });
 
-  const openEditor = (m: Match) => {
-    setEditingMatch(m);
-    setScoreForm({
-      score: m.score,
-      winnerName: m.winnerName,
-      reason: "Verified official score sheet",
-    });
+  const handleApproveResult = (id: string) => {
+    setMatches((prev) =>
+      prev.map((m) =>
+        m.id === id ? { ...m, status: "COMPLETED" as const } : m
+      )
+    );
+    setActionSuccess("Match result approved and verified into player rankings and loyalty!");
+    setTimeout(() => setActionSuccess(null), 3000);
   };
 
-  const handleSaveScore = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!editingMatch) return;
-
-    const updated = matches.map((m) =>
-      m.id === editingMatch.id
-        ? { ...m, score: scoreForm.score, winnerName: scoreForm.winnerName }
-        : m
-    );
-
-    setMatches(updated);
-    logAdminAction({
-      action: `Corrected score for match ${editingMatch.team1.name} vs ${editingMatch.team2.name} to "${scoreForm.score}" (Winner: ${scoreForm.winnerName})`,
-      entity: "Match History",
-      previousValue: editingMatch.score,
-      newValue: scoreForm.score,
-    });
-
-    setEditingMatch(null);
+  const handleCancelMatch = (id: string) => {
+    if (confirm("Cancel this match listing?")) {
+      setMatches((prev) =>
+        prev.map((m) =>
+          m.id === id ? { ...m, status: "CANCELLED" as const } : m
+        )
+      );
+    }
   };
 
   return (
@@ -62,118 +59,146 @@ export default function MatchesAdminPage() {
       <div className="space-y-8">
         
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-neutral-800">
           <div>
-            <div className="inline-flex items-center gap-2 text-lime font-bold text-xs uppercase tracking-widest mb-1">
-              <Trophy className="w-3.5 h-3.5" />
-              VERIFIED MATCH ARCHIVE & SCOREKEEPING
+            <div className="text-xs text-lime font-bold uppercase tracking-widest flex items-center gap-1.5">
+              <CheckCircle2 className="w-4 h-4 text-lime" />
+              FIXTURE & RESULT GOVERNANCE
             </div>
-            <h1 className="font-athletic text-3xl sm:text-5xl text-white tracking-tight">
-              MATCH <span className="text-lime">RECORD CORRECTIONS</span>
+            <h1 className="font-athletic text-3xl sm:text-4xl text-white">
+              MATCHES & RESULT DISPUTES
             </h1>
-            <p className="text-xs sm:text-sm text-neutral-400 max-w-xl">
-              Inspect confirmed scorecards, correct score discrepancies, and ensure points flow correctly to the ladder.
+            <p className="text-xs text-neutral-400">
+              Manage club match listings, review pending result submissions, resolve opponent disputes, and approve official records.
             </p>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <Link href="/matches/create" target="_blank">
+              <Button size="sm" className="bg-lime text-black font-extrabold text-xs shadow-neon-sm flex items-center gap-1">
+                <Plus className="w-3.5 h-3.5 stroke-[3]" /> NEW MATCH
+              </Button>
+            </Link>
           </div>
         </div>
 
-        {/* Matches List */}
-        <div className="space-y-4">
-          {matches.map((m) => (
-            <div
-              key={m.id}
-              className="p-6 rounded-3xl bg-[#121212] border border-neutral-800 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 shadow-xl"
+        {actionSuccess && (
+          <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-bold flex items-center gap-2">
+            <Check className="w-4 h-4" /> {actionSuccess}
+          </div>
+        )}
+
+        {/* Filters */}
+        <div className="flex rounded-2xl bg-neutral-900 p-1 border border-neutral-800 w-fit">
+          {["ALL", "OPEN", "COMPLETED", "DISPUTED"].map((tab) => (
+            <button
+              key={tab}
+              onClick={() => setActiveFilter(tab)}
+              className={`px-4 py-2 rounded-xl font-athletic text-xs tracking-wider transition-all ${
+                activeFilter === tab
+                  ? "bg-lime text-black font-black shadow-neon-sm"
+                  : "text-neutral-400 hover:text-white"
+              }`}
             >
-              <div className="space-y-2">
-                <div className="flex items-center gap-2 text-xs">
-                  <span className="font-bold text-lime uppercase bg-lime/10 px-2 py-0.5 rounded border border-lime/20">
-                    {m.division}
-                  </span>
-                  <span className="text-emerald-400 font-bold uppercase">COMPLETED & AUDITED</span>
-                  <span className="text-neutral-500">•</span>
-                  <span className="text-neutral-400">{m.date} @ {m.time}</span>
-                  <span className="text-neutral-500">•</span>
-                  <span className="text-neutral-400">{m.court}</span>
-                </div>
-
-                <div className="flex items-center gap-4 pt-1">
-                  <div className="text-white font-bold font-athletic text-xl">
-                    {m.team1.name} <span className="text-neutral-500 text-sm font-normal">vs</span> {m.team2.name}
-                  </div>
-                  <div className="bg-neutral-900 border border-neutral-800 text-lime px-3 py-1 rounded-xl font-athletic text-xl font-black">
-                    {m.score}
-                  </div>
-                </div>
-
-                <div className="text-xs text-neutral-400">
-                  Winner: <span className="text-white font-bold">{m.winnerName}</span> (+3 Points Awarded)
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2 w-full lg:w-auto justify-end">
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  onClick={() => openEditor(m)}
-                  className="text-xs bg-neutral-900 border-neutral-800 hover:border-lime"
-                >
-                  <Edit3 className="w-3.5 h-3.5 mr-1 text-lime" /> Edit Score
-                </Button>
-              </div>
-            </div>
+              {tab}
+            </button>
           ))}
         </div>
 
-        {/* Edit Score Modal */}
-        {editingMatch && (
-          <Modal
-            isOpen={!!editingMatch}
-            onClose={() => setEditingMatch(null)}
-            title="CORRECT MATCH SCORE"
-            subtitle={`${editingMatch.team1.name} vs ${editingMatch.team2.name}`}
-          >
-            <form onSubmit={handleSaveScore} className="space-y-4 text-xs">
-              <div>
-                <label className="block text-neutral-300 font-semibold mb-1">Score Sets (e.g. 6-4, 4-6, 10-8)</label>
-                <input
-                  type="text"
-                  required
-                  value={scoreForm.score}
-                  onChange={(e) => setScoreForm({ ...scoreForm, score: e.target.value })}
-                  className="w-full bg-neutral-900 border border-neutral-800 rounded-lg p-2.5 text-white font-athletic text-lg focus:border-lime"
-                />
-              </div>
+        {/* Matches Table */}
+        <div className="rounded-3xl bg-[#121212] border border-neutral-800 overflow-hidden shadow-xl">
+          <table className="w-full text-left text-xs">
+            <thead className="bg-neutral-900/80 text-neutral-400 font-bold uppercase tracking-wider border-b border-neutral-800">
+              <tr>
+                <th className="py-3.5 px-5">Match & Code</th>
+                <th className="py-3.5 px-4">Date & Time</th>
+                <th className="py-3.5 px-4">Court Venue</th>
+                <th className="py-3.5 px-4">Level</th>
+                <th className="py-3.5 px-4">Players</th>
+                <th className="py-3.5 px-4">Status</th>
+                <th className="py-3.5 px-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-neutral-800/60">
+              {filteredMatches.map((m) => {
+                const confirmed = m.players.filter((p) => p.status === "CONFIRMED" && p.playerName).length;
+                return (
+                  <tr key={m.id} className="hover:bg-neutral-900/40 transition-colors">
+                    <td className="py-4 px-5">
+                      <div className="font-bold text-white text-sm font-athletic">
+                        {m.title}
+                      </div>
+                      <div className="text-[10px] text-lime font-mono">
+                        CODE: {m.publicCode}
+                      </div>
+                    </td>
 
-              <div>
-                <label className="block text-neutral-300 font-semibold mb-1">Declared Winner Name</label>
-                <select
-                  value={scoreForm.winnerName}
-                  onChange={(e) => setScoreForm({ ...scoreForm, winnerName: e.target.value })}
-                  className="w-full bg-neutral-900 border border-neutral-800 rounded-lg p-2.5 text-white focus:border-lime"
-                >
-                  <option value={editingMatch.team1.name}>{editingMatch.team1.name}</option>
-                  <option value={editingMatch.team2.name}>{editingMatch.team2.name}</option>
-                </select>
-              </div>
+                    <td className="py-4 px-4 text-neutral-300">
+                      <div>{m.date}</div>
+                      <div className="text-[10px] text-neutral-400 font-mono">{m.startTime}–{m.endTime}</div>
+                    </td>
 
-              <div>
-                <label className="block text-neutral-300 font-semibold mb-1">Reason for Score Modification *</label>
-                <input
-                  type="text"
-                  required
-                  value={scoreForm.reason}
-                  onChange={(e) => setScoreForm({ ...scoreForm, reason: e.target.value })}
-                  placeholder="e.g. Referee manual scorecard verification"
-                  className="w-full bg-neutral-900 border border-neutral-800 rounded-lg p-2.5 text-white focus:border-lime"
-                />
-              </div>
+                    <td className="py-4 px-4 text-neutral-300 font-medium">
+                      {m.courtName}
+                    </td>
 
-              <Button type="submit" className="w-full bg-lime text-black font-extrabold mt-4">
-                CONFIRM & AUDIT LOG
-              </Button>
-            </form>
-          </Modal>
-        )}
+                    <td className="py-4 px-4">
+                      <span className="font-mono text-lime font-bold">
+                        {m.levelName}
+                      </span>
+                    </td>
+
+                    <td className="py-4 px-4 text-neutral-300 font-mono">
+                      {confirmed} / {m.maxPlayers}
+                    </td>
+
+                    <td className="py-4 px-4">
+                      <span
+                        className={`text-[9px] font-bold px-2 py-0.5 rounded uppercase ${
+                          m.status === "COMPLETED"
+                            ? "bg-emerald-500/20 text-emerald-400"
+                            : m.status === "OPEN"
+                            ? "bg-lime/20 text-lime"
+                            : "bg-neutral-800 text-neutral-400"
+                        }`}
+                      >
+                        {m.status}
+                      </span>
+                    </td>
+
+                    <td className="py-4 px-4 text-right">
+                      <div className="inline-flex items-center gap-1.5">
+                        <Link href={`/matches/${m.publicCode}`} target="_blank">
+                          <Button variant="ghost" size="sm" className="text-neutral-400 hover:text-white p-1.5">
+                            <ExternalLink className="w-3.5 h-3.5" />
+                          </Button>
+                        </Link>
+
+                        {m.status !== "COMPLETED" && (
+                          <button
+                            onClick={() => handleApproveResult(m.id)}
+                            className="p-1.5 rounded-lg bg-lime/15 text-lime hover:bg-lime hover:text-black font-bold text-[10px] uppercase px-2"
+                          >
+                            Approve
+                          </button>
+                        )}
+
+                        {m.status !== "CANCELLED" && (
+                          <button
+                            onClick={() => handleCancelMatch(m.id)}
+                            className="p-1.5 rounded-lg bg-neutral-900 text-red-400 hover:bg-neutral-800"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
 
       </div>
     </AdminLayout>

@@ -26,19 +26,19 @@ export default function FeatureFlagsPage() {
   };
 
   const featureMetadata: { key: keyof FeatureFlagConfig; label: string; desc: string; category: string }[] = [
-    { key: "courtBooking", label: "Court Booking Engine", desc: "Enables public booking calendar, court slot picker, and reservation checkout.", category: "Core Play" },
-    { key: "ladder", label: "Padel Ladder System", desc: "Exposes official club ladder, team standings, and challenge marketplace.", category: "Core Play" },
-    { key: "beginnerDivision", label: "Beginner Division", desc: "Controls visibility of the Beginner competitive ladder tier.", category: "Core Play" },
-    { key: "intermediateDivision", label: "Intermediate Division", desc: "Controls visibility of the Intermediate competitive ladder tier.", category: "Core Play" },
-    { key: "challenges", label: "Player Challenges", desc: "Allows ladder teams to challenge opponents to ranked matches.", category: "Core Play" },
-    { key: "rankings", label: "Public Leaderboard & ELO", desc: "Public ranking tables, trend indicators, and point breakdowns.", category: "Core Play" },
-    { key: "coaching", label: "Coaching Academy", desc: "Shows Coach Sajjad masterclass, private lesson booking, and clinic packages.", category: "Training" },
+    { key: "createMatch", label: "Create a Match Wizard", desc: "Allows players to propose matches, select date/time/court, and generate shareable cards.", category: "Match Platform" },
+    { key: "openMatches", label: "Open Matches Discovery", desc: "Public listing of matches with open player slots available for joining.", category: "Match Platform" },
+    { key: "playerProfiles", label: "Player Profiles & Ratings", desc: "Individual verified player profiles, Elo rating calculation, and level badges.", category: "Match Platform" },
+    { key: "ladder", label: "Padel Ladder & Standings", desc: "Official club ladder standings updated automatically from verified match results.", category: "Competition" },
+    { key: "beginnerDivision", label: "Beginner Division", desc: "Controls visibility of the Beginner competitive ladder tier.", category: "Competition" },
+    { key: "intermediateDivision", label: "Intermediate Division", desc: "Controls visibility of the Intermediate competitive ladder tier.", category: "Competition" },
+    { key: "rankings", label: "Public Leaderboard", desc: "Public ranking tables, trend indicators, and point breakdowns.", category: "Competition" },
+    { key: "loyaltyProgram", label: "Monthly Loyalty Rewards", desc: "Monthly game count tracking (+1 game per verified match) and milestone rewards.", category: "Rewards" },
+    { key: "coaching", label: "Coaching Academy", desc: "Shows Coach Sajjad masterclass and clinic session packages.", category: "Training" },
     { key: "events", label: "Club Events", desc: "Public events calendar, social evenings, and exhibition matches.", category: "Events" },
     { key: "tournaments", label: "Tournament Registration & Brackets", desc: "Knockout cup registration, prize pools, and live tournament brackets.", category: "Events" },
     { key: "membership", label: "Membership Plans", desc: "Exposes membership tiers, monthly/annual pricing, and VIP benefits.", category: "Business" },
     { key: "shop", label: "SportEQ Pro Shop", desc: "Online merchandise catalogue, racket specs, and shopping cart.", category: "Business" },
-    { key: "onlinePayments", label: "Online Card & PayFast Payments", desc: "Allows digital payments; when disabled, defaults to Cash at Desk.", category: "Business" },
-    { key: "playerAccounts", label: "Player Accounts & Dashboard", desc: "Enables login, registration, and personalized player stats dashboard.", category: "Community" },
     { key: "news", label: "Club News & Articles", desc: "Public blog, announcements, and tournament recaps.", category: "Content" },
     { key: "gallery", label: "Photo Gallery", desc: "High-resolution club atmosphere, court lighting, and match photo grid.", category: "Content" },
     { key: "maintenanceMode", label: "Global Maintenance Mode", desc: "When ON, shows maintenance splash screen on public website while keeping admin active.", category: "System" },
@@ -53,13 +53,13 @@ export default function FeatureFlagsPage() {
           <div>
             <div className="inline-flex items-center gap-2 text-lime font-bold text-xs uppercase tracking-widest mb-1">
               <Sliders className="w-3.5 h-3.5" />
-              SYSTEM FEATURE TOGGLES & GRADUAL LAUNCH
+              SYSTEM FEATURE TOGGLES (PHASE 1 MATCH-FIRST)
             </div>
             <h1 className="font-athletic text-3xl sm:text-5xl text-white tracking-tight">
               FEATURE <span className="text-lime">FLAGS</span>
             </h1>
             <p className="text-xs sm:text-sm text-neutral-400 max-w-xl">
-              Enable or disable website modules instantly without deleting data or deploying code.
+              Enable or disable platform modules instantly without deleting underlying match or player data.
             </p>
           </div>
         </div>
@@ -114,7 +114,7 @@ export default function FeatureFlagsPage() {
                 return (
                   <div
                     key={feat.key}
-                    className="py-4.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+                    className="py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
                   >
                     <div className="space-y-1 max-w-lg">
                       <div className="flex items-center gap-2">

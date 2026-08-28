@@ -7,7 +7,7 @@ export type AdminRole =
   | "ADMIN" 
   | "MANAGER" 
   | "CONTENT_EDITOR" 
-  | "BOOKING_MANAGER" 
+  | "MATCH_OFFICIAL" 
   | "COACH" 
   | "STAFF";
 
@@ -34,21 +34,21 @@ export interface AuditLogEntry {
 }
 
 export interface FeatureFlagConfig {
-  courtBooking: boolean;
+  playerProfiles: boolean;
+  createMatch: boolean;
+  openMatches: boolean;
   ladder: boolean;
   beginnerDivision: boolean;
   intermediateDivision: boolean;
-  challenges: boolean;
   rankings: boolean;
+  loyaltyProgram: boolean;
   coaching: boolean;
   events: boolean;
   tournaments: boolean;
   membership: boolean;
-  onlinePayments: boolean;
   shop: boolean;
   news: boolean;
   gallery: boolean;
-  playerAccounts: boolean;
   maintenanceMode: boolean;
 }
 

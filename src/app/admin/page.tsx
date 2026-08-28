@@ -1,285 +1,233 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import Link from "next/link";
 import { 
-  Calendar, 
   Trophy, 
-  Swords, 
-  Users, 
-  Sparkles, 
-  ShoppingBag, 
-  ArrowUpRight, 
-  Plus, 
   CheckCircle2, 
-  XCircle, 
   Clock, 
-  Globe, 
-  AlertTriangle, 
+  Users, 
+  Gift, 
+  Plus, 
+  ArrowRight, 
+  Sparkles, 
+  FileCheck, 
+  ShieldAlert,
+  Flame,
+  Grid,
   Send,
-  Eye,
-  Sliders,
-  DollarSign
+  ExternalLink
 } from "lucide-react";
 import { AdminLayout } from "@/components/admin/AdminLayout";
-import { useCMSStore } from "@/lib/cms/cms-store";
-import { MOCK_COURTS, MOCK_CHALLENGES, MOCK_INTERMEDIATE_TEAMS } from "@/lib/mock-data";
 import { Button } from "@/components/ui/Button";
-import { getAuditLogs } from "@/lib/cms/audit-logger";
+import { MOCK_MATCHES, MOCK_PLAYERS, MOCK_COURTS } from "@/lib/mock-data";
+import { useCMSStore } from "@/lib/cms/cms-store";
 
 export default function AdminDashboardPage() {
-  const { pendingDraftsCount, featureFlags } = useCMSStore();
-  const [challenges, setChallenges] = useState(MOCK_CHALLENGES);
-  const auditLogs = getAuditLogs().slice(0, 5);
+  const { pendingDraftsCount } = useCMSStore();
+  const openMatchesCount = MOCK_MATCHES.filter((m) => m.status === "OPEN").length;
+  const completedMatchesCount = MOCK_MATCHES.filter((m) => m.status === "COMPLETED").length;
 
   return (
     <AdminLayout>
       <div className="space-y-8">
         
-        {/* Welcome Header */}
-        <div className="rounded-3xl bg-gradient-to-r from-[#141414] via-[#1a1a1a] to-[#121212] border border-neutral-800 p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-2xl">
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 text-lime font-bold text-xs uppercase tracking-widest">
+        {/* Top Welcome & Notification Bar */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-neutral-800">
+          <div>
+            <div className="text-xs text-lime font-bold uppercase tracking-widest flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-lime animate-pulse" />
-              CLUB OPERATIONS & PUBLISHING PORTAL
+              MATCH PLATFORM & CLUB CMS
             </div>
-            <h1 className="font-athletic text-3xl sm:text-5xl text-white tracking-tight">
-              GOOD MORNING, <span className="text-lime">ADMIN</span>
+            <h1 className="font-athletic text-3xl sm:text-4xl text-white">
+              ADMIN CONTROL CENTER
             </h1>
-            <p className="text-xs sm:text-sm text-neutral-400 max-w-xl">
-              The Padel Range · Faisalabad, Pakistan · All 4 Championship Courts Active
+            <p className="text-xs text-neutral-400">
+              Real-time match operations, player ratings, verified results, and monthly loyalty rewards.
             </p>
           </div>
 
-          {/* Website Status & Quick Publish */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full md:w-auto">
-            <div className="p-3 rounded-xl bg-neutral-900 border border-neutral-800 flex items-center gap-3">
-              <div className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
-              <div className="text-left">
-                <div className="text-[10px] text-neutral-400 uppercase font-semibold">WEBSITE STATUS</div>
-                <div className="text-xs font-bold text-white">● LIVE & RUNNING</div>
-              </div>
-            </div>
-
+          <div className="flex items-center gap-2">
+            <Link href="/matches/create" target="_blank">
+              <Button size="sm" className="bg-lime text-black font-extrabold text-xs shadow-neon-sm flex items-center gap-1">
+                <Plus className="w-3.5 h-3.5 stroke-[3]" /> NEW MATCH
+              </Button>
+            </Link>
             <Link href="/admin/publish">
-              <Button
-                size="sm"
-                className={`w-full text-xs font-black px-4 ${
-                  pendingDraftsCount > 0
-                    ? "bg-amber-400 text-black shadow-neon-sm"
-                    : "bg-lime text-black shadow-neon-sm"
-                }`}
-              >
-                <Send className="w-3.5 h-3.5 mr-1.5" />
-                {pendingDraftsCount > 0 ? `${pendingDraftsCount} DRAFTS PENDING` : "PUBLISH CENTER"}
-              </Button>
-            </Link>
-          </div>
-        </div>
-
-        {/* Top 6 KPI Metric Cards */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
-          <div className="p-4 sm:p-5 rounded-2xl bg-[#121212] border border-neutral-800 space-y-1">
-            <div className="text-[10px] sm:text-xs font-semibold text-neutral-400 uppercase">TODAY&apos;S BOOKINGS</div>
-            <div className="font-athletic text-2xl sm:text-3xl text-white font-bold">18 SLOTS</div>
-            <div className="text-[10px] text-emerald-400 font-medium">92% Court Utilization</div>
-          </div>
-
-          <div className="p-4 sm:p-5 rounded-2xl bg-[#121212] border border-neutral-800 space-y-1">
-            <div className="text-[10px] sm:text-xs font-semibold text-neutral-400 uppercase">TODAY&apos;S MATCHES</div>
-            <div className="font-athletic text-2xl sm:text-3xl text-lime font-black">7 CLASHES</div>
-            <div className="text-[10px] text-neutral-500">Ladder & Friendlies</div>
-          </div>
-
-          <div className="p-4 sm:p-5 rounded-2xl bg-[#121212] border border-neutral-800 space-y-1">
-            <div className="text-[10px] sm:text-xs font-semibold text-neutral-400 uppercase">ACTIVE CHALLENGES</div>
-            <div className="font-athletic text-2xl sm:text-3xl text-amber-400 font-bold">3 PENDING</div>
-            <div className="text-[10px] text-neutral-400">Needs staff approval</div>
-          </div>
-
-          <div className="p-4 sm:p-5 rounded-2xl bg-[#121212] border border-neutral-800 space-y-1">
-            <div className="text-[10px] sm:text-xs font-semibold text-neutral-400 uppercase">ACTIVE PLAYERS</div>
-            <div className="font-athletic text-2xl sm:text-3xl text-white font-bold">520+</div>
-            <div className="text-[10px] text-lime font-medium">+14 this week</div>
-          </div>
-
-          <div className="p-4 sm:p-5 rounded-2xl bg-[#121212] border border-neutral-800 space-y-1">
-            <div className="text-[10px] sm:text-xs font-semibold text-neutral-400 uppercase">UPCOMING EVENTS</div>
-            <div className="font-athletic text-2xl sm:text-3xl text-white font-bold">2 ACTIVE</div>
-            <div className="text-[10px] text-neutral-400">The Padel Range Cup</div>
-          </div>
-
-          <div className="p-4 sm:p-5 rounded-2xl bg-[#121212] border border-neutral-800 space-y-1">
-            <div className="text-[10px] sm:text-xs font-semibold text-neutral-400 uppercase">MONTHLY REVENUE</div>
-            <div className="font-athletic text-2xl sm:text-3xl text-lime font-black">PKR 1.8M</div>
-            <div className="text-[10px] text-neutral-400">Courts, Shop & Coach</div>
-          </div>
-        </div>
-
-        {/* Quick Action Buttons */}
-        <div className="p-4 sm:p-6 rounded-2xl bg-[#121212] border border-neutral-800 space-y-3">
-          <div className="text-xs font-bold text-neutral-400 uppercase tracking-wider">QUICK ACTIONS</div>
-          <div className="flex flex-wrap gap-2.5">
-            <Link href="/admin/bookings">
-              <Button size="sm" variant="secondary" className="text-xs bg-neutral-900 border-neutral-800 hover:border-lime">
-                <Plus className="w-3.5 h-3.5 mr-1 text-lime" /> Add Booking
-              </Button>
-            </Link>
-            <Link href="/admin/events">
-              <Button size="sm" variant="secondary" className="text-xs bg-neutral-900 border-neutral-800 hover:border-lime">
-                <Plus className="w-3.5 h-3.5 mr-1 text-lime" /> Add Event
-              </Button>
-            </Link>
-            <Link href="/admin/coaching">
-              <Button size="sm" variant="secondary" className="text-xs bg-neutral-900 border-neutral-800 hover:border-lime">
-                <Plus className="w-3.5 h-3.5 mr-1 text-lime" /> Add Coach / Package
-              </Button>
-            </Link>
-            <Link href="/admin/news">
-              <Button size="sm" variant="secondary" className="text-xs bg-neutral-900 border-neutral-800 hover:border-lime">
-                <Plus className="w-3.5 h-3.5 mr-1 text-lime" /> Add News Post
-              </Button>
-            </Link>
-            <Link href="/admin/shop">
-              <Button size="sm" variant="secondary" className="text-xs bg-neutral-900 border-neutral-800 hover:border-lime">
-                <Plus className="w-3.5 h-3.5 mr-1 text-lime" /> Add Product
-              </Button>
-            </Link>
-            <Link href="/admin/announcements">
-              <Button size="sm" variant="secondary" className="text-xs bg-neutral-900 border-neutral-800 hover:border-lime">
-                <Plus className="w-3.5 h-3.5 mr-1 text-lime" /> Create Announcement
-              </Button>
-            </Link>
-          </div>
-        </div>
-
-        {/* 2-Column Grid: Courts Status + Pending Challenges */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          
-          {/* Courts Monitor (6 Cols) */}
-          <div className="lg:col-span-6 p-6 rounded-3xl bg-[#121212] border border-neutral-800 space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="font-athletic text-2xl text-white">COURTS STATUS MONITOR</h3>
-                <p className="text-xs text-neutral-400">Real-time court availability & floodlighting</p>
-              </div>
-              <Link href="/admin/courts">
-                <Button variant="ghost" size="sm" className="text-xs text-lime">
-                  Manage Pricing →
-                </Button>
-              </Link>
-            </div>
-
-            <div className="space-y-3">
-              {MOCK_COURTS.map((court) => (
-                <div
-                  key={court.id}
-                  className="p-3.5 rounded-xl bg-neutral-900 border border-neutral-800 flex items-center justify-between text-xs"
-                >
-                  <div className="space-y-0.5">
-                    <div className="flex items-center gap-2">
-                      <span className="font-bold text-white font-athletic text-base">Court 0{court.number}</span>
-                      <span className="text-[10px] text-neutral-400">({court.type})</span>
-                    </div>
-                    <div className="text-neutral-500 text-[11px]">
-                      PKR {court.hourlyRate.toLocaleString()} / hr · 1000 Lux LED
-                    </div>
-                  </div>
-
-                  <span
-                    className={`font-bold px-2.5 py-1 rounded uppercase text-[10px] ${
-                      court.status === "AVAILABLE"
-                        ? "bg-lime/20 text-lime border border-lime/30"
-                        : "bg-red-500/20 text-red-400 border border-red-500/30"
-                    }`}
-                  >
-                    {court.status}
+              <Button variant="secondary" size="sm" className="text-xs bg-neutral-900 border border-neutral-700 text-white">
+                <Send className="w-3.5 h-3.5 text-lime mr-1" />
+                <span>PUBLISH CENTER</span>
+                {pendingDraftsCount > 0 && (
+                  <span className="ml-1.5 px-1.5 py-0.2 bg-lime text-black rounded text-[10px] font-bold">
+                    {pendingDraftsCount}
                   </span>
-                </div>
-              ))}
+                )}
+              </Button>
+            </Link>
+          </div>
+        </div>
+
+        {/* 4 Core Operational Metric Cards (Section 41 Spec) */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="p-6 rounded-3xl bg-[#121212] border border-neutral-800 space-y-1">
+            <div className="text-[10px] font-bold text-neutral-400 uppercase">TODAY&apos;S MATCHES</div>
+            <div className="font-athletic text-4xl text-white font-black">
+              {MOCK_MATCHES.length} FIXTURES
+            </div>
+            <div className="text-[11px] text-lime font-bold">
+              {openMatchesCount} Open / {completedMatchesCount} Completed
             </div>
           </div>
 
-          {/* Pending Challenges & Approvals (6 Cols) */}
-          <div className="lg:col-span-6 p-6 rounded-3xl bg-[#121212] border border-neutral-800 space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="font-athletic text-2xl text-white">PENDING CHALLENGE APPROVALS</h3>
-                <p className="text-xs text-neutral-400">Verify court slots & player eligibility</p>
+          <div className="p-6 rounded-3xl bg-[#121212] border border-neutral-800 space-y-1">
+            <div className="text-[10px] font-bold text-neutral-400 uppercase">RESULTS TO CONFIRM</div>
+            <div className="font-athletic text-4xl text-amber-400 font-bold">3 PENDING</div>
+            <div className="text-[11px] text-neutral-400">Awaiting opponent / admin sign-off</div>
+          </div>
+
+          <div className="p-6 rounded-3xl bg-[#121212] border border-neutral-800 space-y-1">
+            <div className="text-[10px] font-bold text-neutral-400 uppercase">NEW PLAYERS THIS WEEK</div>
+            <div className="font-athletic text-4xl text-white font-bold">{MOCK_PLAYERS.length} REGISTERED</div>
+            <div className="text-[11px] text-emerald-400 font-bold">+8 Profiles Joined</div>
+          </div>
+
+          <div className="p-6 rounded-3xl bg-[#121212] border border-neutral-800 space-y-1">
+            <div className="text-[10px] font-bold text-neutral-400 uppercase">LOYALTY REWARDS UNLOCKED</div>
+            <div className="font-athletic text-4xl text-lime font-black">14 REWARDS</div>
+            <div className="text-[11px] text-neutral-400">August 2026 Cycle</div>
+          </div>
+        </div>
+
+        {/* 2-Column Admin Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          
+          {/* Left 7 Cols: Matches Requiring Action */}
+          <div className="lg:col-span-7 space-y-6">
+            <div className="p-6 rounded-3xl bg-[#121212] border border-neutral-800 space-y-4">
+              <div className="flex items-center justify-between pb-3 border-b border-neutral-800">
+                <div className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-lime" />
+                  <h3 className="font-athletic text-xl text-white">ACTIVE CLUB MATCHES</h3>
+                </div>
+                <Link href="/admin/matches" className="text-xs text-lime font-bold hover:underline">
+                  Manage All
+                </Link>
               </div>
-              <Link href="/admin/challenges">
-                <Button variant="ghost" size="sm" className="text-xs text-lime">
-                  All Challenges →
+
+              <div className="space-y-3">
+                {MOCK_MATCHES.map((m) => (
+                  <div
+                    key={m.id}
+                    className="p-4 rounded-2xl bg-neutral-900 border border-neutral-800 flex items-center justify-between text-xs"
+                  >
+                    <div>
+                      <div className="font-athletic text-base text-white">{m.title}</div>
+                      <div className="text-neutral-400 text-[11px] mt-0.5">
+                        {m.date} · {m.startTime}–{m.endTime} · {m.courtName} ({m.levelName})
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={`text-[9px] font-bold px-2 py-0.5 rounded uppercase ${
+                          m.status === "COMPLETED"
+                            ? "bg-emerald-500/20 text-emerald-400"
+                            : "bg-lime/20 text-lime"
+                        }`}
+                      >
+                        {m.status}
+                      </span>
+                      <Link href={`/matches/${m.publicCode}`} target="_blank">
+                        <Button variant="ghost" size="sm" className="text-neutral-400 hover:text-white p-1.5">
+                          <ExternalLink className="w-3.5 h-3.5" />
+                        </Button>
+                      </Link>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Quick Actions Bar */}
+            <div className="p-6 rounded-3xl bg-[#121212] border border-neutral-800 space-y-3">
+              <h4 className="font-athletic text-lg text-white">QUICK CMS ACTIONS</h4>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                <Link href="/matches/create" target="_blank" className="p-3 rounded-xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-white font-bold text-center">
+                  + Create Match
+                </Link>
+                <Link href="/admin/courts" className="p-3 rounded-xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-white font-bold text-center">
+                  Manage Courts
+                </Link>
+                <Link href="/admin/match-levels" className="p-3 rounded-xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-white font-bold text-center">
+                  Rating Levels
+                </Link>
+                <Link href="/admin/loyalty/editor" className="p-3 rounded-xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-white font-bold text-center">
+                  Loyalty Editor
+                </Link>
+              </div>
+            </div>
+          </div>
+
+          {/* Right 5 Cols: Courts Status & Loyalty Tiers */}
+          <div className="lg:col-span-5 space-y-6">
+            
+            {/* Courts Quick Overview */}
+            <div className="p-6 rounded-3xl bg-[#121212] border border-neutral-800 space-y-4">
+              <div className="flex items-center justify-between pb-3 border-b border-neutral-800">
+                <div className="flex items-center gap-2">
+                  <Grid className="w-4 h-4 text-lime" />
+                  <h3 className="font-athletic text-xl text-white">COURTS STATUS (NO BOOKINGS)</h3>
+                </div>
+                <Link href="/admin/courts" className="text-xs text-lime font-bold hover:underline">
+                  Edit Courts
+                </Link>
+              </div>
+
+              <div className="space-y-2 text-xs">
+                {MOCK_COURTS.map((court) => (
+                  <div
+                    key={court.id}
+                    className="p-3 rounded-xl bg-neutral-900 border border-neutral-800 flex items-center justify-between"
+                  >
+                    <div>
+                      <span className="font-bold text-white font-athletic text-sm">{court.name}</span>
+                      <div className="text-[10px] text-neutral-400">{court.type}</div>
+                    </div>
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-lime/20 text-lime uppercase font-mono">
+                      {court.status}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Monthly Loyalty Overview */}
+            <div className="p-6 rounded-3xl bg-gradient-to-br from-lime/10 to-neutral-900 border border-lime/30 space-y-3">
+              <div className="text-xs font-bold text-lime uppercase tracking-widest flex items-center gap-1.5">
+                <Gift className="w-4 h-4" />
+                ACTIVE LOYALTY TIERS
+              </div>
+              <h4 className="font-athletic text-xl text-white">AUGUST 2026 PROGRAM</h4>
+              <div className="space-y-1.5 text-xs text-neutral-300">
+                <div className="flex justify-between border-b border-neutral-800 pb-1">
+                  <span>10 Games:</span> <strong className="text-lime">1 Free Hour</strong>
+                </div>
+                <div className="flex justify-between border-b border-neutral-800 pb-1">
+                  <span>12 Games:</span> <strong className="text-lime">1 Free Hour + 20% Voucher</strong>
+                </div>
+                <div className="flex justify-between pb-1">
+                  <span>15 Games:</span> <strong className="text-lime">1 Free Hour + 50% Voucher</strong>
+                </div>
+              </div>
+              <Link href="/admin/loyalty/editor" className="block pt-2">
+                <Button size="sm" className="w-full bg-lime text-black font-bold text-xs">
+                  OPEN LOYALTY CARD EDITOR
                 </Button>
               </Link>
             </div>
 
-            <div className="space-y-3">
-              {challenges.map((ch) => (
-                <div
-                  key={ch.id}
-                  className="p-3.5 rounded-xl bg-neutral-900 border border-neutral-800 flex items-center justify-between text-xs"
-                >
-                  <div>
-                    <div className="font-bold text-white">
-                      {ch.challengerTeamName} vs {ch.defenderTeamName}
-                    </div>
-                    <div className="text-neutral-400 text-[11px]">
-                      {ch.division} Division · {ch.date} @ {ch.timeSlot}
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <button
-                      onClick={() => alert(`Approved challenge for ${ch.challengerTeamName}`)}
-                      className="p-2 rounded-lg bg-lime/20 text-lime hover:bg-lime hover:text-black transition-colors"
-                      title="Approve Challenge"
-                    >
-                      <CheckCircle2 className="w-4 h-4" />
-                    </button>
-                    <button
-                      onClick={() => alert(`Declined challenge`)}
-                      className="p-2 rounded-lg bg-red-500/20 text-red-400 hover:bg-red-500 hover:text-white transition-colors"
-                      title="Decline Challenge"
-                    >
-                      <XCircle className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
           </div>
 
-        </div>
-
-        {/* Activity & Audit Logs Feed */}
-        <div className="p-6 rounded-3xl bg-[#121212] border border-neutral-800 space-y-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h3 className="font-athletic text-2xl text-white">SYSTEM AUDIT LOGS & ACTIVITY</h3>
-              <p className="text-xs text-neutral-400">Track of all staff updates, score corrections, and CMS publishes</p>
-            </div>
-            <Link href="/admin/audit-logs">
-              <Button variant="ghost" size="sm" className="text-xs text-lime">
-                Full Audit Trail →
-              </Button>
-            </Link>
-          </div>
-
-          <div className="divide-y divide-neutral-800 text-xs">
-            {auditLogs.map((log) => (
-              <div key={log.id} className="py-3 flex items-center justify-between">
-                <div className="space-y-0.5">
-                  <div className="text-white font-medium flex items-center gap-2">
-                    <span className="font-bold text-lime">{log.userName}</span>
-                    <span className="text-neutral-400">•</span>
-                    <span>{log.action}</span>
-                  </div>
-                  <div className="text-[11px] text-neutral-500">Target: {log.entity}</div>
-                </div>
-                <div className="text-neutral-500 font-mono text-[11px]">{log.timestamp}</div>
-              </div>
-            ))}
-          </div>
         </div>
 
       </div>

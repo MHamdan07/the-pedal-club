@@ -11,31 +11,29 @@ import {
   Compass, 
   Image as ImageIcon, 
   Megaphone, 
-  Calendar, 
   Trophy, 
-  Swords, 
   Users, 
-  ShieldCheck, 
   Sparkles, 
   ShoppingBag, 
-  CreditCard, 
   Newspaper, 
   HelpCircle, 
   Search, 
   Sliders, 
-  Eye, 
   Send, 
   History, 
   Lock, 
   Menu, 
   X, 
   ExternalLink,
-  ChevronRight,
   Flame,
-  CheckCircle2
+  CheckCircle2,
+  Gift,
+  ShieldCheck,
+  Edit3,
+  Calendar,
+  Grid
 } from "lucide-react";
 import { useCMSStore } from "@/lib/cms/cms-store";
-import { siteConfig } from "@/lib/site-config";
 
 interface AdminLayoutProps {
   children: React.ReactNode;
@@ -54,6 +52,30 @@ export function AdminLayout({ children }: AdminLayoutProps) {
       ],
     },
     {
+      group: "MATCHES & FIXTURES",
+      items: [
+        { title: "All Matches & Disputes", href: "/admin/matches", icon: CheckCircle2, badge: "3 Open" },
+        { title: "Match Share Template", href: "/admin/match-template", icon: Edit3 },
+        { title: "Courts Management", href: "/admin/courts", icon: Grid },
+      ],
+    },
+    {
+      group: "PLAYERS & RATINGS",
+      items: [
+        { title: "Players & Profiles", href: "/admin/players", icon: Users },
+        { title: "Match Rating Levels", href: "/admin/match-levels", icon: Sliders },
+        { title: "Padel Ladder", href: "/admin/ladder", icon: Trophy },
+        { title: "Official Rankings", href: "/admin/rankings", icon: Flame },
+      ],
+    },
+    {
+      group: "LOYALTY PROGRAM",
+      items: [
+        { title: "Loyalty Overview & Tiers", href: "/admin/loyalty", icon: Gift },
+        { title: "Visual Card Editor", href: "/admin/loyalty/editor", icon: Edit3 },
+      ],
+    },
+    {
       group: "WEBSITE CMS",
       items: [
         { title: "Website Overview", href: "/admin/website", icon: Globe },
@@ -66,22 +88,10 @@ export function AdminLayout({ children }: AdminLayoutProps) {
       ],
     },
     {
-      group: "CLUB OPERATIONS",
+      group: "COMMERCE & PROGRAMS",
       items: [
-        { title: "Bookings", href: "/admin/bookings", icon: Calendar },
-        { title: "Courts & Pricing", href: "/admin/courts", icon: Sliders },
-        { title: "Players & Roster", href: "/admin/players", icon: Users },
-        { title: "Padel Ladder", href: "/admin/ladder", icon: Trophy },
-        { title: "Rankings", href: "/admin/rankings", icon: Flame },
-        { title: "Challenges", href: "/admin/challenges", icon: Swords, badge: "3 New" },
-        { title: "Matches", href: "/admin/matches", icon: CheckCircle2 },
-        { title: "Coaching", href: "/admin/coaching", icon: Sparkles },
+        { title: "Coaching Sessions", href: "/admin/coaching", icon: Sparkles },
         { title: "Events & Tourneys", href: "/admin/events", icon: Trophy },
-      ],
-    },
-    {
-      group: "COMMERCE & CONTENT",
-      items: [
         { title: "Membership Plans", href: "/admin/membership", icon: ShieldCheck },
         { title: "Pro Shop & Stock", href: "/admin/shop", icon: ShoppingBag },
         { title: "Club News & Blog", href: "/admin/news", icon: Newspaper },
@@ -119,7 +129,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
             </div>
             <div className="text-[10px] text-lime font-bold uppercase tracking-widest flex items-center gap-1">
               <span className="w-1.5 h-1.5 rounded-full bg-lime animate-pulse" />
-              CMS & CLUB PORTAL
+              MATCH-FIRST CLUB PORTAL
             </div>
           </div>
         </div>

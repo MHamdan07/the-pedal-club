@@ -5,11 +5,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const routes = [
     "",
-    "/booking",
+    "/matches/create",
+    "/matches",
     "/ladder",
     "/rankings",
-    "/challenges",
-    "/matches",
+    "/standings",
     "/coaching",
     "/events",
     "/facilities",
