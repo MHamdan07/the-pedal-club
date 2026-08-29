@@ -25,14 +25,17 @@ import { Button } from "@/components/ui/Button";
 import { siteConfig } from "@/lib/site-config";
 import { useCart } from "@/lib/store";
 import { useCMSStore } from "@/lib/cms/cms-store";
+import { useAuth } from "@/context/AuthContext";
 
 export function SiteHeader() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [playDropdownOpen, setPlayDropdownOpen] = useState(false);
+  const [accountDropdownOpen, setAccountDropdownOpen] = useState(false);
   const pathname = usePathname();
   const { totalCount, setIsOpen: setCartOpen } = useCart();
   const { announcements, featureFlags } = useCMSStore();
+  const { user, isAuthenticated, logout } = useAuth();
 
   const activeAnnouncement = announcements.find((a) => a.isEnabled);
 
@@ -339,15 +342,75 @@ export function SiteHeader() {
               </button>
             )}
 
-            {/* Login / Dashboard */}
-            <Link href="/dashboard" className="hidden sm:inline-block">
-              <Button variant="ghost" size="sm" className="text-xs">
-                <User className="w-3.5 h-3.5 mr-1" /> LOGIN
-              </Button>
-            </Link>
+            {/* Player Account Menu / Login */}
+            {isAuthenticated && user ? (
+              <div className="relative hidden sm:block">
+                <button
+                  onClick={() => setAccountDropdownOpen(!accountDropdownOpen)}
+                  className="flex items-center gap-2 p-1.5 pr-3 rounded-xl bg-neutral-900 border border-neutral-800 hover:border-lime/50 transition-colors"
+                >
+                  <div className="w-7 h-7 rounded-lg bg-lime/20 text-lime font-athletic font-bold text-xs flex items-center justify-center border border-lime/40">
+                    {user.avatarUrl && user.avatarUrl.length <= 4 ? user.avatarUrl : user.displayName.slice(0, 2).toUpperCase()}
+                  </div>
+                  <span className="text-xs font-bold text-white max-w-[90px] truncate">{user.displayName}</span>
+                  <ChevronDown className="w-3.5 h-3.5 text-neutral-400" />
+                </button>
+
+                {accountDropdownOpen && (
+                  <div 
+                    className="absolute right-0 top-full mt-2 w-48 rounded-2xl bg-[#121212] border border-neutral-800 p-2 shadow-2xl z-50 space-y-1 font-athletic tracking-wider"
+                    onMouseLeave={() => setAccountDropdownOpen(false)}
+                  >
+                    <Link
+                      href="/dashboard"
+                      onClick={() => setAccountDropdownOpen(false)}
+                      className="block px-3 py-2 text-xs font-bold text-neutral-300 hover:text-lime hover:bg-neutral-800/60 rounded-xl"
+                    >
+                      PLAYER DASHBOARD
+                    </Link>
+                    <Link
+                      href="/create-match"
+                      onClick={() => setAccountDropdownOpen(false)}
+                      className="block px-3 py-2 text-xs font-bold text-lime hover:bg-neutral-800/60 rounded-xl"
+                    >
+                      + CREATE MATCH
+                    </Link>
+                    <Link
+                      href="/dashboard/matches"
+                      onClick={() => setAccountDropdownOpen(false)}
+                      className="block px-3 py-2 text-xs font-bold text-neutral-300 hover:text-lime hover:bg-neutral-800/60 rounded-xl"
+                    >
+                      MY MATCHES
+                    </Link>
+                    <Link
+                      href="/dashboard/account"
+                      onClick={() => setAccountDropdownOpen(false)}
+                      className="block px-3 py-2 text-xs font-bold text-neutral-300 hover:text-lime hover:bg-neutral-800/60 rounded-xl"
+                    >
+                      MY ACCOUNT
+                    </Link>
+                    <button
+                      onClick={() => {
+                        setAccountDropdownOpen(false);
+                        logout();
+                      }}
+                      className="w-full text-left px-3 py-2 text-xs font-bold text-red-400 hover:bg-red-950/40 rounded-xl border-t border-neutral-800 mt-1"
+                    >
+                      LOGOUT
+                    </button>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <Link href="/login" className="hidden sm:inline-block">
+                <Button variant="ghost" size="sm" className="text-xs">
+                  <User className="w-3.5 h-3.5 mr-1" /> LOGIN
+                </Button>
+              </Link>
+            )}
 
             {/* Primary CTA: CREATE MATCH */}
-            <Link href="/matches/create">
+            <Link href="/create-match">
               <Button
                 variant="primary"
                 size="sm"

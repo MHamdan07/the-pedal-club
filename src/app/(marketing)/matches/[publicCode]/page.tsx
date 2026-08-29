@@ -2,9 +2,8 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { 
-  Trophy, 
   Calendar, 
   Clock, 
   MapPin, 
@@ -14,9 +13,10 @@ import {
   MessageCircle, 
   Copy, 
   Sparkles, 
-  ShieldCheck, 
   ChevronLeft,
-  Info
+  Info,
+  UserPlus,
+  Trash2
 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { MOCK_MATCHES } from "@/lib/mock-data";
@@ -24,25 +24,41 @@ import { Match } from "@/types";
 import { generateMatchShareText, getWhatsAppShareUrl } from "@/lib/match/match-service";
 import { JoinMatchModal } from "@/components/matches/JoinMatchModal";
 import { MatchShareModal } from "@/components/matches/MatchShareModal";
-import { siteConfig } from "@/lib/site-config";
+import { useAuth } from "@/context/AuthContext";
 
 export default function PublicMatchPage() {
   const params = useParams();
+  const router = useRouter();
+  const { user, isAuthenticated } = useAuth();
   const publicCode = params?.publicCode as string;
 
-  // Find match or fallback to mock match-1
+  // Find match or fallback to first match
   const initialMatch = MOCK_MATCHES.find((m) => m.publicCode.toLowerCase() === publicCode?.toLowerCase()) || MOCK_MATCHES[0];
   const [match, setMatch] = useState<Match>(initialMatch);
   const [showJoinModal, setShowJoinModal] = useState(false);
   const [showShareModal, setShowShareModal] = useState(false);
+  const [copiedFormat, setCopiedFormat] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
 
   const confirmedPlayers = match.players.filter((p) => p.status === "CONFIRMED" && p.playerName);
   const isFull = confirmedPlayers.length >= match.maxPlayers;
+  const isCancelled = match.status === "CANCELLED";
   const isCompleted = match.status === "COMPLETED";
 
-  const publicUrl = typeof window !== "undefined" ? window.location.href : `https://thepadelrange.com/matches/${match.publicCode}`;
+  // Check if current logged-in user is the creator
+  const isCreator = user && (match.createdByPlayerId === user.id || match.createdByName === user.displayName);
+  const isUserJoined = user && match.players.some((p) => p.playerId === user.id && p.status === "CONFIRMED");
+
+  const baseUrl = typeof window !== "undefined" ? window.location.origin : "https://thepadelrange.com";
+  const publicUrl = `${baseUrl}/matches/${match.publicCode}`;
+  const shareText = generateMatchShareText(match, undefined, baseUrl);
   const whatsappUrl = getWhatsAppShareUrl(match);
+
+  const handleCopyFormat = () => {
+    navigator.clipboard.writeText(shareText);
+    setCopiedFormat(true);
+    setTimeout(() => setCopiedFormat(false), 2000);
+  };
 
   const handleCopyLink = () => {
     navigator.clipboard.writeText(publicUrl);
@@ -50,8 +66,13 @@ export default function PublicMatchPage() {
     setTimeout(() => setCopiedLink(false), 2000);
   };
 
-  const handleJoinSuccess = (updatedMatch: Match) => {
-    setMatch(updatedMatch);
+  const handleCancelMatch = () => {
+    if (confirm("Are you sure you want to cancel this match?")) {
+      const updated: Match = { ...match, status: "CANCELLED" };
+      setMatch(updated);
+      const idx = MOCK_MATCHES.findIndex((m) => m.id === match.id);
+      if (idx > -1) MOCK_MATCHES[idx] = updated;
+    }
   };
 
   return (
@@ -72,6 +93,13 @@ export default function PublicMatchPage() {
             MATCH CODE: <span className="text-lime">{match.publicCode}</span>
           </span>
         </div>
+
+        {/* Cancelled Banner if applicable */}
+        {isCancelled && (
+          <div className="p-4 rounded-2xl bg-red-950/60 border border-red-800 text-red-300 text-sm font-bold text-center">
+            ⚠️ This match has been cancelled by the organizer.
+          </div>
+        )}
 
         {/* Main Match Card */}
         <div className="rounded-3xl bg-[#121212] border border-neutral-800 p-6 sm:p-10 shadow-2xl space-y-8 relative overflow-hidden">
@@ -126,7 +154,7 @@ export default function PublicMatchPage() {
             </div>
           </div>
 
-          {/* Player Roster Breakdown (The Core Specification) */}
+          {/* Player Roster Breakdown (Strict Privacy: Display Names Only) */}
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="font-athletic text-2xl text-white tracking-wider flex items-center gap-2">
@@ -135,16 +163,16 @@ export default function PublicMatchPage() {
               </h2>
 
               <span className="text-xs text-neutral-400">
-                Created by <strong className="text-white">{match.creatorName}</strong>
+                Created by <strong className="text-white">{match.createdByName || "Player"}</strong>
               </span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {match.players.map((slot) => {
+              {match.players.map((slot, idx) => {
                 const isConfirmed = slot.status === "CONFIRMED" && slot.playerName;
                 return (
                   <div
-                    key={slot.id}
+                    key={slot.id || `slot_${slot.slotNumber || idx}`}
                     className={`p-4 rounded-2xl flex items-center justify-between border transition-all ${
                       isConfirmed
                         ? "bg-neutral-900 border-neutral-700/80 shadow-md"
@@ -164,162 +192,175 @@ export default function PublicMatchPage() {
 
                       <div>
                         {isConfirmed ? (
-                          <div>
-                            <div className="font-athletic text-lg text-white font-bold">
-                              {slot.playerName}
-                            </div>
-                            <div className="text-xs text-neutral-400">
-                              {slot.playerUsername && (
-                                <Link
-                                  href={`/players/${slot.playerUsername}`}
-                                  className="text-lime hover:underline"
-                                >
-                                  @{slot.playerUsername}
-                                </Link>
-                              )}
-                              {" "}· {slot.playerLevel || match.levelName}
-                            </div>
+                          <div className="font-athletic text-lg text-white font-bold">
+                            {slot.playerName}
                           </div>
                         ) : (
-                          <div>
-                            <div className="font-athletic text-lg text-neutral-500 italic">
-                              Available Slot {slot.slotNumber}
-                            </div>
-                            <div className="text-[11px] text-neutral-600">Open to all eligible players</div>
+                          <div className="font-athletic text-lg text-neutral-500 italic">
+                            OPEN
                           </div>
                         )}
                       </div>
                     </div>
 
-                    {isConfirmed && slot.playerRating && (
-                      <div className="text-right font-mono text-xs font-extrabold text-lime bg-lime/10 px-2.5 py-1 rounded-lg border border-lime/20">
-                        {slot.playerRating} PTS
-                      </div>
-                    )}
+                    <span className={`text-[11px] font-mono font-bold uppercase px-2.5 py-1 rounded-lg ${
+                      isConfirmed ? "bg-lime/10 text-lime border border-lime/20" : "bg-neutral-900 text-neutral-600"
+                    }`}>
+                      {isConfirmed ? "CONFIRMED" : "AVAILABLE"}
+                    </span>
                   </div>
                 );
               })}
             </div>
           </div>
 
-          {/* Description & Special Notes */}
-          {(match.description || match.specialNotes) && (
-            <div className="p-4 rounded-2xl bg-neutral-900 border border-neutral-800 space-y-2 text-xs text-neutral-300">
-              {match.description && <p>{match.description}</p>}
-              {match.specialNotes && (
-                <p className="text-neutral-400 font-medium">
-                  <strong>Notes:</strong> {match.specialNotes}
-                </p>
-              )}
+          {/* Description */}
+          {match.description && (
+            <div className="p-4 rounded-2xl bg-neutral-900 border border-neutral-800 space-y-1.5 text-xs text-neutral-300">
+              <span className="text-[10px] text-neutral-500 font-bold uppercase tracking-wider block">Description</span>
+              <p>{match.description}</p>
             </div>
           )}
 
-          {/* Completed Match Score if Applicable */}
-          {isCompleted && match.result && (
-            <div className="p-6 rounded-2xl bg-neutral-950 border border-lime/40 text-center space-y-2">
-              <div className="text-xs text-lime font-bold uppercase tracking-widest">
-                VERIFIED MATCH RESULT
-              </div>
-              <div className="font-athletic text-4xl text-white font-black tracking-widest">
-                {match.result.scoreString}
-              </div>
-              <div className="text-xs text-emerald-400 font-bold">
-                Winner: {match.result.winnerTeam === "TEAM_A" ? "Team A" : "Team B"}
-              </div>
-            </div>
-          )}
-
-          {/* Primary Call to Action Button */}
-          {!isCompleted && (
+          {/* Primary Action Button */}
+          {!isCompleted && !isCancelled && (
             <div className="pt-2 space-y-3">
-              {isFull ? (
+              {isFull && !isUserJoined ? (
                 <div className="p-4 rounded-2xl bg-neutral-900 border border-neutral-800 text-center">
                   <div className="font-athletic text-2xl text-neutral-400 font-black tracking-wider">
-                    THIS MATCH IS CURRENTLY FULL (4/4 PLAYERS)
+                    MATCH FULL
                   </div>
                   <p className="text-xs text-neutral-500 mt-1">
-                    If a player leaves their slot, joining will automatically open up again.
+                    All {match.maxPlayers} player slots are currently filled.
                   </p>
                 </div>
               ) : (
                 <Button
                   size="lg"
                   onClick={() => setShowJoinModal(true)}
-                  className="w-full bg-lime text-black font-athletic text-2xl py-5 font-black tracking-wider shadow-neon hover:bg-lime/90"
+                  className={`w-full font-athletic text-2xl py-5 font-black tracking-wider shadow-neon ${
+                    isUserJoined ? "bg-neutral-800 text-white hover:bg-neutral-700" : "bg-lime text-black hover:bg-lime/90"
+                  }`}
                 >
-                  ⚡ JOIN THIS MATCH NOW
+                  {isUserJoined ? "MANAGE MY MATCH SLOT" : "⚡ JOIN MATCH"}
                 </Button>
               )}
             </div>
           )}
 
-          {/* Share Actions Footer */}
-          <div className="pt-4 border-t border-neutral-800 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
+          {/* Match Creator Controls if logged in as creator */}
+          {isCreator && !isCancelled && (
+            <div className="p-4 rounded-2xl bg-neutral-950 border border-neutral-800 flex items-center justify-between gap-3">
+              <div className="text-xs text-neutral-400">
+                You are the <strong className="text-white">Match Creator</strong>.
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleCancelMatch}
+                className="text-xs text-red-400 border-red-800 hover:bg-red-950 hover:text-white"
+              >
+                <Trash2 className="w-3.5 h-3.5 mr-1" /> CANCEL MATCH
+              </Button>
+            </div>
+          )}
+
+          {/* Share Actions Grid (COPY FORMAT, COPY LINK, WHATSAPP, SHARE) */}
+          <div className="pt-4 border-t border-neutral-800 space-y-3">
+            <div className="text-xs font-bold text-neutral-400 uppercase tracking-wider">
+              Share Match with Friends
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              {/* WhatsApp */}
               <a
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                className="w-full"
               >
                 <Button
                   size="sm"
-                  className="bg-[#25D366] text-black font-bold text-xs hover:bg-[#20bd5a] flex items-center gap-1.5"
+                  className="w-full bg-[#25D366] text-black font-extrabold text-xs hover:bg-[#20bd5a] flex items-center justify-center gap-1.5"
                 >
                   <MessageCircle className="w-3.5 h-3.5 fill-black" />
-                  <span>SHARE ON WHATSAPP</span>
+                  <span>WHATSAPP</span>
                 </Button>
               </a>
 
+              {/* Copy Format */}
               <Button
-                variant="secondary"
                 size="sm"
+                variant="secondary"
+                onClick={handleCopyFormat}
+                className="text-xs flex items-center justify-center gap-1.5 bg-neutral-900 border border-neutral-700 text-white hover:border-lime"
+              >
+                {copiedFormat ? (
+                  <>
+                    <Check className="w-3.5 h-3.5 text-lime" />
+                    <span className="text-lime">COPIED</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3.5 h-3.5 text-neutral-400" />
+                    <span>COPY FORMAT</span>
+                  </>
+                )}
+              </Button>
+
+              {/* Copy Link */}
+              <Button
+                size="sm"
+                variant="secondary"
                 onClick={handleCopyLink}
-                className="text-xs bg-neutral-900 border border-neutral-700 text-white"
+                className="text-xs flex items-center justify-center gap-1.5 bg-neutral-900 border border-neutral-700 text-white hover:border-lime"
               >
                 {copiedLink ? (
                   <>
-                    <Check className="w-3.5 h-3.5 text-lime mr-1" />
+                    <Check className="w-3.5 h-3.5 text-lime" />
                     <span className="text-lime">LINK COPIED</span>
                   </>
                 ) : (
                   <>
-                    <Copy className="w-3.5 h-3.5 mr-1" />
+                    <Share2 className="w-3.5 h-3.5 text-neutral-400" />
                     <span>COPY LINK</span>
                   </>
                 )}
               </Button>
+
+              {/* Native Share */}
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  if (typeof navigator !== "undefined" && navigator.share) {
+                    navigator.share({
+                      title: match.title,
+                      text: shareText,
+                      url: publicUrl,
+                    }).catch(() => {});
+                  } else {
+                    handleCopyFormat();
+                  }
+                }}
+                className="text-xs border-lime/40 text-lime hover:bg-lime hover:text-black flex items-center justify-center gap-1.5"
+              >
+                <Share2 className="w-3.5 h-3.5" />
+                <span>SHARE</span>
+              </Button>
             </div>
-
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setShowShareModal(true)}
-              className="text-xs border-lime/30 text-lime hover:bg-lime hover:text-black"
-            >
-              <Share2 className="w-3.5 h-3.5 mr-1" />
-              <span>CUSTOMIZE SHARE CARD</span>
-            </Button>
           </div>
-
         </div>
-
-        {/* Informational Venue Note */}
-        <div className="text-center text-xs text-neutral-500 space-y-1">
-          <p>📍 {siteConfig.address}</p>
-          <p>The Padel Range · Match play is organized manually at the club.</p>
-        </div>
-
       </div>
 
-      {/* Join Match Modal */}
+      {/* Modals */}
       <JoinMatchModal
         isOpen={showJoinModal}
         onClose={() => setShowJoinModal(false)}
         match={match}
-        onJoinSuccess={handleJoinSuccess}
+        onJoinSuccess={(updated) => setMatch(updated)}
       />
 
-      {/* Share Card Modal */}
       <MatchShareModal
         isOpen={showShareModal}
         onClose={() => setShowShareModal(false)}

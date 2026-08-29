@@ -110,13 +110,10 @@ export function MatchCard({ match, onJoinClick, onShareClick }: MatchCardProps) 
               <div className="truncate flex-1">
                 {slot.status === "CONFIRMED" && slot.playerName ? (
                   <div className="truncate font-semibold text-neutral-200">
-                    {slot.playerName}{" "}
-                    {slot.playerRating && (
-                      <span className="text-lime font-mono text-[10px]">({slot.playerRating})</span>
-                    )}
+                    {slot.playerName}
                   </div>
                 ) : (
-                  <span className="italic text-neutral-500 text-[11px]">Available Slot</span>
+                  <span className="italic text-neutral-500 text-[11px]">OPEN</span>
                 )}
               </div>
             </div>

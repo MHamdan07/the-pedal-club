@@ -1,20 +1,21 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { 
   X, 
   User, 
   Check, 
-  Sparkles, 
-  ShieldCheck, 
-  Trophy, 
   Users, 
   ArrowRight,
-  LogIn
+  LogIn,
+  AlertCircle,
+  LogOut,
+  ShieldCheck
 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-import { Match, Player } from "@/types";
-import { MOCK_PLAYERS } from "@/lib/mock-data";
+import { Match, MatchPlayerSlot } from "@/types";
+import { useAuth } from "@/context/AuthContext";
 
 interface JoinMatchModalProps {
   isOpen: boolean;
@@ -24,54 +25,43 @@ interface JoinMatchModalProps {
 }
 
 export function JoinMatchModal({ isOpen, onClose, match, onJoinSuccess }: JoinMatchModalProps) {
-  const [activeTab, setActiveTab] = useState<"SELECT_PROFILE" | "NEW_PROFILE">("SELECT_PROFILE");
-  const [selectedPlayerId, setSelectedPlayerId] = useState(MOCK_PLAYERS[2].id); // Ahmed Khan default
-  
-  // New profile form state
-  const [newFullName, setNewFullName] = useState("");
-  const [newUsername, setNewUsername] = useState("");
-  const [newPhone, setNewPhone] = useState("+92 3");
-  const [newSide, setNewSide] = useState<"Right" | "Left">("Right");
+  const { user, isAuthenticated } = useAuth();
   const [isJoining, setIsJoining] = useState(false);
+  const [error, setError] = useState("");
 
   if (!isOpen) return null;
 
   const emptySlots = match.players.filter((s) => s.status === "EMPTY");
   const isFull = emptySlots.length === 0;
 
+  // Check if current user is already in this match
+  const existingSlot = user 
+    ? match.players.find((s) => s.playerId === user.id && s.status === "CONFIRMED")
+    : null;
+
   const handleJoin = (e: React.FormEvent) => {
     e.preventDefault();
-    if (isFull) return;
+    if (!user) return;
+    if (isFull) {
+      setError("This match is already full.");
+      return;
+    }
+    if (existingSlot) {
+      setError("You have already joined this match.");
+      return;
+    }
 
     setIsJoining(true);
-
-    let joiningPlayer: Partial<Player>;
-    if (activeTab === "SELECT_PROFILE") {
-      const p = MOCK_PLAYERS.find((pl) => pl.id === selectedPlayerId) || MOCK_PLAYERS[0];
-      joiningPlayer = p;
-    } else {
-      joiningPlayer = {
-        id: `ply_${Date.now()}`,
-        name: newFullName.trim() || "Guest Player",
-        username: newUsername.trim().toLowerCase().replace(/\s+/g, "_") || `player_${Date.now().toString().slice(-4)}`,
-        rating: 1200,
-        levelName: "Beginner - Lower Intermediate",
-        avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&auto=format&fit=crop&q=80",
-      };
-    }
+    setError("");
 
     // Find first empty slot
     const targetSlot = emptySlots[0];
-    const updatedPlayers = match.players.map((s) => {
+    const updatedPlayers: MatchPlayerSlot[] = match.players.map((s) => {
       if (s.id === targetSlot.id) {
         return {
           ...s,
-          playerId: joiningPlayer.id,
-          playerName: joiningPlayer.name,
-          playerUsername: joiningPlayer.username,
-          playerRating: joiningPlayer.rating || 1200,
-          playerLevel: joiningPlayer.levelName || "Beginner",
-          playerAvatar: joiningPlayer.avatar,
+          playerId: user.id,
+          playerName: user.displayName,
           joinedAt: new Date().toISOString(),
           status: "CONFIRMED" as const,
         };
@@ -90,12 +80,44 @@ export function JoinMatchModal({ isOpen, onClose, match, onJoinSuccess }: JoinMa
       setIsJoining(false);
       onJoinSuccess(updatedMatch);
       onClose();
-    }, 400);
+    }, 300);
   };
+
+  const handleLeave = () => {
+    if (!user || !existingSlot) return;
+    setIsJoining(true);
+
+    const updatedPlayers: MatchPlayerSlot[] = match.players.map((s) => {
+      if (s.id === existingSlot.id) {
+        return {
+          ...s,
+          playerId: undefined,
+          playerName: undefined,
+          joinedAt: undefined,
+          status: "EMPTY" as const,
+        };
+      }
+      return s;
+    });
+
+    const updatedMatch: Match = {
+      ...match,
+      players: updatedPlayers,
+      status: "OPEN",
+    };
+
+    setTimeout(() => {
+      setIsJoining(false);
+      onJoinSuccess(updatedMatch);
+      onClose();
+    }, 300);
+  };
+
+  const returnUrl = `/matches/${match.publicCode}`;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md">
-      <div className="relative w-full max-w-xl bg-[#121212] border border-neutral-800 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
+      <div className="relative w-full max-w-lg bg-[#121212] border border-neutral-800 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
         
         {/* Header */}
         <div className="flex items-start justify-between">
@@ -105,7 +127,7 @@ export function JoinMatchModal({ isOpen, onClose, match, onJoinSuccess }: JoinMa
             </div>
             <div>
               <div className="text-xs font-bold text-lime uppercase tracking-widest">
-                PLAYER JOINING CONFIRMATION
+                PLAYER JOINING
               </div>
               <h3 className="font-athletic text-2xl sm:text-3xl text-white">
                 JOIN THIS MATCH
@@ -132,142 +154,116 @@ export function JoinMatchModal({ isOpen, onClose, match, onJoinSuccess }: JoinMa
           </div>
         </div>
 
-        {/* Tab Selection: Existing Member vs Quick Register */}
-        <div className="flex rounded-xl bg-neutral-900 p-1 border border-neutral-800">
-          <button
-            type="button"
-            onClick={() => setActiveTab("SELECT_PROFILE")}
-            className={`flex-1 py-2 rounded-lg font-athletic text-xs tracking-wider transition-all flex items-center justify-center gap-1.5 ${
-              activeTab === "SELECT_PROFILE"
-                ? "bg-lime text-black font-black shadow-neon-sm"
-                : "text-neutral-400 hover:text-white"
-            }`}
-          >
-            <LogIn className="w-3.5 h-3.5" />
-            <span>EXISTING PLAYER</span>
-          </button>
+        {error && (
+          <div className="p-3.5 rounded-xl bg-red-950/60 border border-red-800/80 text-red-300 text-xs flex items-center gap-2 font-medium">
+            <AlertCircle className="w-4 h-4 flex-shrink-0 text-red-400" />
+            <span>{error}</span>
+          </div>
+        )}
 
-          <button
-            type="button"
-            onClick={() => setActiveTab("NEW_PROFILE")}
-            className={`flex-1 py-2 rounded-lg font-athletic text-xs tracking-wider transition-all flex items-center justify-center gap-1.5 ${
-              activeTab === "NEW_PROFILE"
-                ? "bg-lime text-black font-black shadow-neon-sm"
-                : "text-neutral-400 hover:text-white"
-            }`}
-          >
-            <User className="w-3.5 h-3.5" />
-            <span>CREATE PROFILE & JOIN</span>
-          </button>
-        </div>
-
-        <form onSubmit={handleJoin} className="space-y-4">
-          {activeTab === "SELECT_PROFILE" ? (
-            <div className="space-y-2">
-              <label className="text-xs font-bold text-neutral-300 uppercase tracking-wider">
-                Select Your Registered Player Profile
-              </label>
-              <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
-                {MOCK_PLAYERS.map((p) => (
-                  <button
-                    type="button"
-                    key={p.id}
-                    onClick={() => setSelectedPlayerId(p.id)}
-                    className={`w-full p-3 rounded-xl border flex items-center justify-between text-left transition-all ${
-                      selectedPlayerId === p.id
-                        ? "bg-lime/15 border-lime text-white shadow-neon-sm"
-                        : "bg-neutral-900 border-neutral-800 text-neutral-400 hover:border-neutral-700"
-                    }`}
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-lg bg-neutral-800 flex items-center justify-center text-xs font-bold text-lime font-athletic">
-                        {p.name.slice(0, 2).toUpperCase()}
-                      </div>
-                      <div>
-                        <div className="text-xs font-bold text-white">{p.name}</div>
-                        <div className="text-[10px] text-neutral-400">
-                          @{p.username} · {p.levelName}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="text-right">
-                      <span className="text-xs font-mono font-bold text-lime">
-                        {p.rating} PTS
-                      </span>
-                    </div>
-                  </button>
-                ))}
-              </div>
+        {/* Unauthenticated State */}
+        {!isAuthenticated ? (
+          <div className="p-6 rounded-2xl bg-neutral-950 border border-neutral-800 text-center space-y-4">
+            <div className="w-12 h-12 rounded-xl bg-neutral-900 text-lime flex items-center justify-center mx-auto">
+              <LogIn className="w-6 h-6" />
             </div>
-          ) : (
-            <div className="space-y-3">
-              <div className="space-y-1">
-                <label className="text-xs font-bold text-neutral-300 uppercase tracking-wider">
-                  Full Name
-                </label>
-                <input
-                  type="text"
-                  value={newFullName}
-                  onChange={(e) => setNewFullName(e.target.value)}
-                  placeholder="e.g. Ali Raza"
-                  required
-                  className="w-full bg-neutral-900 border border-neutral-700 rounded-xl px-3.5 py-2.5 text-white text-sm focus:border-lime focus:outline-none"
-                />
+            <div className="space-y-1">
+              <h4 className="font-athletic text-xl text-white">ACCOUNT REQUIRED TO JOIN</h4>
+              <p className="text-xs text-neutral-400">
+                Please sign in or create a player account with your display name to claim a slot in this match.
+              </p>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-3 pt-2">
+              <Link href={`/login?redirect=${encodeURIComponent(returnUrl)}`} className="flex-1">
+                <Button variant="primary" size="md" className="w-full font-extrabold text-xs shadow-neon">
+                  SIGN IN
+                </Button>
+              </Link>
+              <Link href={`/register?redirect=${encodeURIComponent(returnUrl)}`} className="flex-1">
+                <Button variant="outline" size="md" className="w-full text-xs font-bold border-neutral-700">
+                  CREATE ACCOUNT
+                </Button>
+              </Link>
+            </div>
+          </div>
+        ) : existingSlot ? (
+          /* Already Joined State */
+          <div className="p-6 rounded-2xl bg-lime/10 border border-lime/30 text-center space-y-4">
+            <div className="w-12 h-12 rounded-xl bg-lime text-black flex items-center justify-center mx-auto">
+              <Check className="w-6 h-6 stroke-[3]" />
+            </div>
+            <div className="space-y-1">
+              <h4 className="font-athletic text-2xl text-white">YOU HAVE JOINED THIS MATCH</h4>
+              <p className="text-xs text-neutral-300">
+                You are confirmed in <strong>Slot {existingSlot.slotNumber}</strong> as <strong className="text-lime">{user?.displayName}</strong>.
+              </p>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-3 pt-2">
+              <Button
+                variant="outline"
+                size="md"
+                onClick={handleLeave}
+                disabled={isJoining}
+                className="flex-1 text-xs border-red-800 text-red-400 hover:bg-red-950 hover:text-white"
+              >
+                <LogOut className="w-3.5 h-3.5 mr-1" />
+                {isJoining ? "LEAVING..." : "LEAVE MATCH SLOT"}
+              </Button>
+              <Button
+                variant="primary"
+                size="md"
+                onClick={onClose}
+                className="flex-1 text-xs font-bold"
+              >
+                DONE
+              </Button>
+            </div>
+          </div>
+        ) : isFull ? (
+          /* Match Full State */
+          <div className="p-6 rounded-2xl bg-neutral-950 border border-neutral-800 text-center space-y-3">
+            <h4 className="font-athletic text-2xl text-neutral-400">MATCH FULL</h4>
+            <p className="text-xs text-neutral-500">
+              All {match.maxPlayers} player slots for this match are currently filled.
+            </p>
+            <Button variant="outline" size="sm" onClick={onClose} className="mt-2 text-xs">
+              CLOSE
+            </Button>
+          </div>
+        ) : (
+          /* Authenticated Ready to Join State */
+          <form onSubmit={handleJoin} className="space-y-5">
+            <div className="p-4 rounded-2xl bg-neutral-950 border border-neutral-800 space-y-2">
+              <div className="text-[11px] text-neutral-400 uppercase tracking-wider font-bold">
+                Joining as:
               </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <label className="text-xs font-bold text-neutral-300 uppercase tracking-wider">
-                    Username
-                  </label>
-                  <input
-                    type="text"
-                    value={newUsername}
-                    onChange={(e) => setNewUsername(e.target.value)}
-                    placeholder="ali_raza"
-                    required
-                    className="w-full bg-neutral-900 border border-neutral-700 rounded-xl px-3.5 py-2.5 text-white text-sm focus:border-lime focus:outline-none"
-                  />
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-lime/20 border border-lime text-lime flex items-center justify-center font-athletic text-lg font-bold">
+                  {user?.displayName?.slice(0, 2).toUpperCase() || "PL"}
                 </div>
-
-                <div className="space-y-1">
-                  <label className="text-xs font-bold text-neutral-300 uppercase tracking-wider">
-                    Preferred Side
-                  </label>
-                  <select
-                    value={newSide}
-                    onChange={(e) => setNewSide(e.target.value as any)}
-                    className="w-full bg-neutral-900 border border-neutral-700 rounded-xl px-3.5 py-2.5 text-white text-sm focus:border-lime focus:outline-none"
-                  >
-                    <option value="Right">Right Side</option>
-                    <option value="Left">Left Side</option>
-                  </select>
+                <div>
+                  <div className="font-athletic text-xl text-white font-bold">
+                    {user?.displayName}
+                  </div>
+                  <div className="text-xs text-neutral-400 flex items-center gap-1">
+                    <ShieldCheck className="w-3.5 h-3.5 text-lime" />
+                    <span>Only your Display Name will appear to other players.</span>
+                  </div>
                 </div>
               </div>
             </div>
-          )}
 
-          <div className="pt-3">
             <Button
               type="submit"
               size="lg"
-              disabled={isJoining || isFull}
-              className="w-full bg-lime text-black font-athletic text-lg py-4 font-black tracking-wider shadow-neon hover:bg-lime/90 flex items-center justify-center gap-2"
+              disabled={isJoining}
+              className="w-full bg-lime text-black font-extrabold text-sm shadow-neon py-4 flex items-center justify-center gap-2"
             >
-              {isFull ? (
-                <span>MATCH IS ALREADY FULL</span>
-              ) : isJoining ? (
-                <span>CONFIRMING SLOT...</span>
-              ) : (
-                <>
-                  <span>CONFIRM & JOIN MATCH SLOT</span>
-                  <ArrowRight className="w-4 h-4" />
-                </>
-              )}
+              {isJoining ? "JOINING..." : `CONFIRM & CLAIM SLOT ${emptySlots[0]?.slotNumber || ""}`}
+              <ArrowRight className="w-4 h-4" />
             </Button>
-          </div>
-        </form>
+          </form>
+        )}
       </div>
     </div>
   );

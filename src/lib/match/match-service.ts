@@ -19,18 +19,19 @@ export const DEFAULT_MATCH_TEMPLATE: MatchTemplate = {
     "{max_players}",
     "{join_url}",
   ],
-  templateContent: `🎾 {match_title}
+  templateContent: `🎾 MATCH AT THE PADEL RANGE
 
 📅 {date} · {start_time}–{end_time}
-📍 {court} · {club_name}
-👥 Format: {match_type}
+📍 {court}
 🏆 Level: {level}
-💳 Payment: Pay at Venue
+👥 {match_type}
 
 PLAYERS
+
 {players}
 
-👇 JOIN THIS MATCH:
+👇 JOIN HERE:
+
 {join_url}`,
   updatedAt: new Date().toISOString(),
 };
@@ -50,20 +51,19 @@ export function generatePublicMatchCode(): string {
 /**
  * Formats player list slots for sharing cards and WhatsApp messages
  * Output example:
- * 1. ✅ Burak Kaya (1176)
- * 2. ⚪ Available
- * 3. ✅ Feyza Haşhaş (1190)
- * 4. ⚪ Available
+ * 1. ✅ Burak
+ * 2. ⚪ OPEN
+ * 3. ⚪ OPEN
+ * 4. ⚪ OPEN
  */
 export function formatPlayerSlotsForShare(slots: MatchPlayerSlot[], maxPlayers = 4): string {
   const lines: string[] = [];
   for (let i = 1; i <= maxPlayers; i++) {
     const slot = slots.find((s) => s.slotNumber === i);
     if (slot && slot.playerName && slot.status === "CONFIRMED") {
-      const ratingTag = slot.playerRating ? ` (${slot.playerRating})` : "";
-      lines.push(`${i}. ✅ ${slot.playerName}${ratingTag}`);
+      lines.push(`${i}. ✅ ${slot.playerName}`);
     } else {
-      lines.push(`${i}. ⚪ Available`);
+      lines.push(`${i}. ⚪ OPEN`);
     }
   }
   return lines.join("\n");

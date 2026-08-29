@@ -4,12 +4,14 @@ export interface PlayerLevel {
   id: string;
   name: string;
   shortName: string;
+  levelCode?: string;
   minRating: number;
   maxRating: number;
   description: string;
   badgeColor: string;
   sortOrder: number;
   isActive: boolean;
+  [key: string]: any;
 }
 
 export interface Player {

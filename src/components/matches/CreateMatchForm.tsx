@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { 
   Trophy, 
   Calendar, 
@@ -13,35 +14,37 @@ import {
   Share2, 
   Check, 
   ArrowRight,
-  Info
+  Info,
+  Lock,
+  UserCheck
 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-import { MOCK_COURTS, MOCK_LEVELS, MOCK_MATCHES, MOCK_PLAYERS } from "@/lib/mock-data";
+import { MOCK_COURTS, MOCK_LEVELS, MOCK_MATCHES } from "@/lib/mock-data";
 import { Match, MatchType, MatchPlayerSlot } from "@/types";
 import { 
   generatePublicMatchCode, 
   checkCourtConflict, 
-  generateMatchShareText, 
-  getWhatsAppShareUrl 
 } from "@/lib/match/match-service";
 import { MatchShareModal } from "./MatchShareModal";
+import { useAuth } from "@/context/AuthContext";
 
 interface CreateMatchFormProps {
   onSuccess?: (newMatch: Match) => void;
 }
 
 export function CreateMatchForm({ onSuccess }: CreateMatchFormProps) {
-  const [title, setTitle] = useState("Evening Padel Match");
+  const router = useRouter();
+  const { user, isAuthenticated, isLoading } = useAuth();
+
+  const [title, setTitle] = useState("Thursday Evening Padel");
   const [matchType, setMatchType] = useState<MatchType>("DOUBLES");
-  const [date, setDate] = useState("Thursday, August 28");
+  const [date, setDate] = useState("Thursday, August 20");
   const [startTime, setStartTime] = useState("19:30");
   const [endTime, setEndTime] = useState("21:00");
   const [courtId, setCourtId] = useState("court-2");
   const [levelId, setLevelId] = useState("lvl_beginner_lower_int");
   const [maxPlayers, setMaxPlayers] = useState(4);
-  const [visibility, setVisibility] = useState<"PUBLIC" | "PRIVATE">("PUBLIC");
-  const [description, setDescription] = useState("Fun competitive padel match on Court 02. Looking for players to join our session!");
-  const [specialNotes, setSpecialNotes] = useState("Balls provided. Arrive 10 mins early for warmups. Payment is pay-at-venue.");
+  const [description, setDescription] = useState("Friendly competitive match.");
   
   // Modal state
   const [createdMatch, setCreatedMatch] = useState<Match | null>(null);
@@ -50,7 +53,6 @@ export function CreateMatchForm({ onSuccess }: CreateMatchFormProps) {
 
   const selectedCourt = MOCK_COURTS.find((c) => c.id === courtId) || MOCK_COURTS[0];
   const selectedLevel = MOCK_LEVELS.find((l) => l.id === levelId) || MOCK_LEVELS[1];
-  const currentUser = MOCK_PLAYERS[0]; // Burak Kaya
 
   // Conflict advisory
   const conflictCheck = checkCourtConflict(
@@ -61,23 +63,27 @@ export function CreateMatchForm({ onSuccess }: CreateMatchFormProps) {
     endTime
   );
 
+  const handleTypeChange = (type: MatchType) => {
+    setMatchType(type);
+    setMaxPlayers(type === "SINGLES" ? 2 : 4);
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!user) return;
+
     setIsSubmitting(true);
 
     const publicCode = generatePublicMatchCode();
     const matchId = `match_${Date.now()}`;
 
+    // Slot 1 is the authenticated creator (Display Name only)
     const initialSlots: MatchPlayerSlot[] = [
       {
         id: `slot_${matchId}_1`,
         matchId,
-        playerId: currentUser.id,
-        playerName: currentUser.name,
-        playerUsername: currentUser.username,
-        playerAvatar: currentUser.avatar,
-        playerRating: currentUser.rating,
-        playerLevel: currentUser.levelName,
+        playerId: user.id,
+        playerName: user.displayName,
         slotNumber: 1,
         teamNumber: 1,
         team: "A",
@@ -109,143 +115,210 @@ export function CreateMatchForm({ onSuccess }: CreateMatchFormProps) {
       courtName: selectedCourt.name,
       levelId,
       levelName: selectedLevel.name,
-      createdByPlayerId: currentUser.id,
-      createdByName: currentUser.name,
+      createdByPlayerId: user.id,
+      createdByName: user.displayName,
       maxPlayers,
-      visibility,
+      visibility: "PUBLIC",
       status: "OPEN",
-      description,
-      specialNotes,
+      description: description.trim(),
       shareCount: 0,
       createdAt: new Date().toISOString(),
       players: initialSlots,
     };
+
+    // Prepend to in-memory matches list
+    MOCK_MATCHES.unshift(newMatch);
 
     setTimeout(() => {
       setIsSubmitting(false);
       setCreatedMatch(newMatch);
       setShowShareModal(true);
       if (onSuccess) onSuccess(newMatch);
-    }, 400);
+    }, 300);
   };
+
+  // If not authenticated, require login first
+  if (!isLoading && !isAuthenticated) {
+    return (
+      <div className="rounded-3xl bg-[#121212] border border-neutral-800 p-8 sm:p-12 text-center max-w-xl mx-auto space-y-6 shadow-2xl">
+        <div className="w-16 h-16 rounded-2xl bg-lime/10 border border-lime/30 text-lime flex items-center justify-center mx-auto">
+          <Lock className="w-8 h-8" />
+        </div>
+        <div className="space-y-2">
+          <h2 className="font-athletic text-3xl text-white">SIGN IN TO CREATE MATCH</h2>
+          <p className="text-sm text-neutral-400">
+            You must be signed in with a player account to create and organize matches at The Padel Range.
+          </p>
+        </div>
+        <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
+          <Link href="/login?redirect=/create-match" className="flex-1">
+            <Button variant="primary" size="lg" className="w-full font-extrabold text-sm shadow-neon">
+              SIGN IN
+            </Button>
+          </Link>
+          <Link href="/register?redirect=/create-match" className="flex-1">
+            <Button variant="outline" size="lg" className="w-full text-sm font-bold border-neutral-700">
+              CREATE ACCOUNT
+            </Button>
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <>
       <form onSubmit={handleSubmit} className="space-y-8">
-        
         {/* Step 1: Match Core Details */}
         <div className="rounded-3xl bg-[#121212] border border-neutral-800 p-6 sm:p-8 space-y-6">
-          <div className="flex items-center gap-3 pb-4 border-b border-neutral-800">
-            <div className="w-10 h-10 rounded-xl bg-lime/10 border border-lime/30 text-lime flex items-center justify-center font-athletic text-lg font-black">
-              01
+          <div className="flex items-center justify-between pb-4 border-b border-neutral-800">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-lime/10 border border-lime/30 text-lime flex items-center justify-center font-athletic text-lg font-black">
+                01
+              </div>
+              <div>
+                <h2 className="font-athletic text-2xl text-white tracking-wider">
+                  MATCH INFORMATION
+                </h2>
+                <p className="text-xs text-neutral-400">
+                  Specify your proposed match title, format, date, and schedule.
+                </p>
+              </div>
             </div>
-            <div>
-              <h2 className="font-athletic text-2xl text-white tracking-wider">
-                MATCH INFORMATION
-              </h2>
-              <p className="text-xs text-neutral-400">
-                Specify your proposed match title, format, date, and schedule.
-              </p>
-            </div>
+
+            {user && (
+              <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-neutral-900 border border-neutral-800 text-xs text-neutral-300">
+                <UserCheck className="w-3.5 h-3.5 text-lime" />
+                <span>Host: <strong className="text-white">{user.displayName}</strong></span>
+              </div>
+            )}
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Match Title */}
-            <div className="sm:col-span-2 space-y-1.5">
-              <label className="text-xs font-bold text-neutral-300 uppercase tracking-wider">
-                Match Title
+            <div className="md:col-span-2">
+              <label className="block text-xs font-semibold text-neutral-300 uppercase mb-2">
+                Match Title *
               </label>
               <input
                 type="text"
+                required
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="e.g. Evening Padel Match"
-                required
-                className="w-full bg-neutral-900 border border-neutral-700 rounded-xl px-4 py-3 text-white text-sm focus:border-lime focus:outline-none focus:ring-1 focus:ring-lime"
+                placeholder="e.g. Thursday Evening Padel"
+                className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-lime"
               />
             </div>
 
             {/* Match Type */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold text-neutral-300 uppercase tracking-wider">
-                Match Format
+            <div>
+              <label className="block text-xs font-semibold text-neutral-300 uppercase mb-2">
+                Match Format *
               </label>
-              <select
-                value={matchType}
-                onChange={(e) => setMatchType(e.target.value as MatchType)}
-                className="w-full bg-neutral-900 border border-neutral-700 rounded-xl px-4 py-3 text-white text-sm focus:border-lime focus:outline-none"
-              >
-                <option value="DOUBLES">Doubles (4 Players)</option>
-                <option value="SINGLES">Singles (2 Players)</option>
-                <option value="FRIENDLY">Friendly Social</option>
-                <option value="COMPETITIVE">Ranked Competitive</option>
-              </select>
+              <div className="grid grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  onClick={() => handleTypeChange("DOUBLES")}
+                  className={`p-3.5 rounded-xl border text-left transition-all ${
+                    matchType === "DOUBLES"
+                      ? "bg-lime/10 border-lime text-white shadow-neon-sm"
+                      : "bg-neutral-900 border-neutral-800 text-neutral-400 hover:border-neutral-700"
+                  }`}
+                >
+                  <div className="font-athletic text-base font-bold text-white flex items-center justify-between">
+                    <span>DOUBLES</span>
+                    <span className="text-xs text-lime">4 PLAYERS</span>
+                  </div>
+                  <div className="text-[11px] text-neutral-400 mt-1">
+                    2 vs 2 Classic Padel
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleTypeChange("SINGLES")}
+                  className={`p-3.5 rounded-xl border text-left transition-all ${
+                    matchType === "SINGLES"
+                      ? "bg-lime/10 border-lime text-white shadow-neon-sm"
+                      : "bg-neutral-900 border-neutral-800 text-neutral-400 hover:border-neutral-700"
+                  }`}
+                >
+                  <div className="font-athletic text-base font-bold text-white flex items-center justify-between">
+                    <span>SINGLES</span>
+                    <span className="text-xs text-lime">2 PLAYERS</span>
+                  </div>
+                  <div className="text-[11px] text-neutral-400 mt-1">
+                    1 vs 1 Single Format
+                  </div>
+                </button>
+              </div>
             </div>
 
-            {/* Max Players */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold text-neutral-300 uppercase tracking-wider">
-                Total Players Required
+            {/* Level Bracket */}
+            <div>
+              <label className="block text-xs font-semibold text-neutral-300 uppercase mb-2">
+                Level Bracket *
               </label>
               <select
-                value={maxPlayers}
-                onChange={(e) => setMaxPlayers(Number(e.target.value))}
-                className="w-full bg-neutral-900 border border-neutral-700 rounded-xl px-4 py-3 text-white text-sm focus:border-lime focus:outline-none"
+                value={levelId}
+                onChange={(e) => setLevelId(e.target.value)}
+                className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-lime"
               >
-                <option value={4}>4 Players (Standard Doubles)</option>
-                <option value={2}>2 Players (Singles)</option>
+                {MOCK_LEVELS.map((lvl) => (
+                  <option key={lvl.id} value={lvl.id}>
+                    {lvl.name} ({lvl.shortName})
+                  </option>
+                ))}
               </select>
             </div>
 
             {/* Date */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold text-neutral-300 uppercase tracking-wider">
-                Date
+            <div>
+              <label className="block text-xs font-semibold text-neutral-300 uppercase mb-2">
+                Date *
               </label>
               <input
                 type="text"
+                required
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                placeholder="e.g. Thursday, August 28"
-                required
-                className="w-full bg-neutral-900 border border-neutral-700 rounded-xl px-4 py-3 text-white text-sm focus:border-lime focus:outline-none"
+                placeholder="e.g. Thursday, August 20"
+                className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-lime"
               />
             </div>
 
-            {/* Time Span */}
+            {/* Time slot */}
             <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold text-neutral-300 uppercase tracking-wider">
-                  Start Time
+              <div>
+                <label className="block text-xs font-semibold text-neutral-300 uppercase mb-2">
+                  Start Time *
                 </label>
                 <input
-                  type="text"
+                  type="time"
+                  required
                   value={startTime}
                   onChange={(e) => setStartTime(e.target.value)}
-                  placeholder="19:30"
-                  required
-                  className="w-full bg-neutral-900 border border-neutral-700 rounded-xl px-3 py-3 text-white text-sm text-center focus:border-lime focus:outline-none font-mono"
+                  className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-3 py-3 text-sm text-white focus:outline-none focus:border-lime"
                 />
               </div>
 
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold text-neutral-300 uppercase tracking-wider">
-                  End Time
+              <div>
+                <label className="block text-xs font-semibold text-neutral-300 uppercase mb-2">
+                  End Time *
                 </label>
                 <input
-                  type="text"
+                  type="time"
+                  required
                   value={endTime}
                   onChange={(e) => setEndTime(e.target.value)}
-                  placeholder="21:00"
-                  required
-                  className="w-full bg-neutral-900 border border-neutral-700 rounded-xl px-3 py-3 text-white text-sm text-center focus:border-lime focus:outline-none font-mono"
+                  className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-3 py-3 text-sm text-white focus:outline-none focus:border-lime"
                 />
               </div>
             </div>
           </div>
         </div>
 
-        {/* Step 2: Court Venue Selection (Non-Booking) & Level */}
+        {/* Step 2: Court Selection (Informational Venue Only) */}
         <div className="rounded-3xl bg-[#121212] border border-neutral-800 p-6 sm:p-8 space-y-6">
           <div className="flex items-center gap-3 pb-4 border-b border-neutral-800">
             <div className="w-10 h-10 rounded-xl bg-lime/10 border border-lime/30 text-lime flex items-center justify-center font-athletic text-lg font-black">
@@ -253,91 +326,78 @@ export function CreateMatchForm({ onSuccess }: CreateMatchFormProps) {
             </div>
             <div>
               <h2 className="font-athletic text-2xl text-white tracking-wider">
-                VENUE COURT & SKILL LEVEL
+                COURT VENUE INFORMATION
               </h2>
               <p className="text-xs text-neutral-400">
-                Select your intended court location and player rating category.
+                Choose the intended court for your match.
               </p>
             </div>
           </div>
 
-          {/* Important Non-Booking Disclaimer Banner */}
+          {/* Explicit Non-Booking Information Notice */}
           <div className="p-4 rounded-2xl bg-neutral-900/90 border border-neutral-800 flex items-start gap-3">
             <Info className="w-5 h-5 text-lime flex-shrink-0 mt-0.5" />
-            <div className="text-xs text-neutral-300 leading-relaxed">
-              <strong className="text-white uppercase font-athletic tracking-wide">Court Selection Notice:</strong>
-              {" "}Selecting a court publishes your intended match venue to invite players. This organizes your game and is conducted manually with club reception without upfront checkout.
+            <div className="text-xs text-neutral-300 space-y-1">
+              <span className="font-bold text-white uppercase block tracking-wider">
+                Court selection is informational only
+              </span>
+              <p className="text-neutral-400 leading-relaxed">
+                This match states: &quot;This match is planned for {selectedCourt.name} at {startTime}–{endTime}.&quot; Selecting a court organizes your match details and does not create an online reservation, lock, or payment.
+              </p>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-            {/* Court Selector */}
-            <div className="space-y-2">
-              <label className="text-xs font-bold text-neutral-300 uppercase tracking-wider">
-                Intended Court
-              </label>
-              <div className="grid grid-cols-2 gap-2.5">
-                {MOCK_COURTS.filter((c) => c.status === "ACTIVE").map((court) => (
-                  <button
-                    type="button"
-                    key={court.id}
-                    onClick={() => setCourtId(court.id)}
-                    className={`p-3.5 rounded-xl border text-left transition-all ${
-                      courtId === court.id
-                        ? "bg-lime/15 border-lime text-white shadow-neon-sm"
-                        : "bg-neutral-900 border-neutral-800 text-neutral-400 hover:border-neutral-700"
-                    }`}
-                  >
-                    <div className="text-xs font-athletic font-black text-white">{court.name}</div>
-                    <div className="text-[10px] text-neutral-400 truncate mt-0.5">{court.type}</div>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Level Selector */}
-            <div className="space-y-2">
-              <label className="text-xs font-bold text-neutral-300 uppercase tracking-wider">
-                Target Match Level
-              </label>
-              <div className="space-y-2">
-                {MOCK_LEVELS.filter((l) => l.isActive).map((lvl) => (
-                  <button
-                    type="button"
-                    key={lvl.id}
-                    onClick={() => setLevelId(lvl.id)}
-                    className={`w-full p-2.5 rounded-xl border text-left flex items-center justify-between transition-all ${
-                      levelId === lvl.id
-                        ? "bg-lime/15 border-lime text-white"
-                        : "bg-neutral-900 border-neutral-800 text-neutral-400 hover:border-neutral-700"
-                    }`}
-                  >
-                    <div>
-                      <div className="text-xs font-bold text-white">{lvl.name}</div>
-                      <div className="text-[10px] text-neutral-400">{lvl.description}</div>
-                    </div>
-                    <span className="text-[10px] font-mono font-bold text-lime px-2 py-0.5 rounded bg-black/50 border border-neutral-800">
-                      {lvl.shortName}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Real-time Conflict Warning Check */}
+          {/* Conflict Advisory Warning */}
           {conflictCheck.hasConflict && (
-            <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-start gap-3 text-amber-300 text-xs">
-              <ShieldAlert className="w-5 h-5 text-amber-400 flex-shrink-0 mt-0.5" />
-              <div>
-                <strong className="font-bold uppercase tracking-wider">Advisory Warning:</strong>{" "}
-                {conflictCheck.message}
+            <div className="p-4 rounded-2xl bg-yellow-950/40 border border-yellow-800/80 flex items-start gap-3 text-yellow-200">
+              <ShieldAlert className="w-5 h-5 text-yellow-400 flex-shrink-0 mt-0.5" />
+              <div className="text-xs space-y-1">
+                <span className="font-bold uppercase tracking-wider block">
+                  Court Schedule Advisory
+                </span>
+                <p className="text-yellow-300/90 leading-relaxed">
+                  {conflictCheck.message}
+                </p>
               </div>
             </div>
           )}
+
+          {/* Court selector grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {MOCK_COURTS.map((court) => {
+              const isSelected = court.id === courtId;
+              return (
+                <button
+                  key={court.id}
+                  type="button"
+                  onClick={() => setCourtId(court.id)}
+                  className={`p-4 rounded-2xl border text-left transition-all relative overflow-hidden ${
+                    isSelected
+                      ? "bg-lime/15 border-lime shadow-neon-sm"
+                      : "bg-neutral-900/80 border-neutral-800 hover:border-neutral-700"
+                  }`}
+                >
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="font-athletic text-lg font-bold text-white">
+                      {court.name}
+                    </span>
+                    {isSelected && (
+                      <span className="w-5 h-5 rounded-full bg-lime text-black flex items-center justify-center">
+                        <Check className="w-3 h-3 stroke-[3]" />
+                      </span>
+                    )}
+                  </div>
+                  <div className="text-xs text-neutral-400">{court.type}</div>
+                  <div className="text-[11px] text-lime font-mono mt-2">
+                    {court.surface}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        {/* Step 3: Additional Notes & Details */}
+        {/* Step 3: Description */}
         <div className="rounded-3xl bg-[#121212] border border-neutral-800 p-6 sm:p-8 space-y-6">
           <div className="flex items-center gap-3 pb-4 border-b border-neutral-800">
             <div className="w-10 h-10 rounded-xl bg-lime/10 border border-lime/30 text-lime flex items-center justify-center font-athletic text-lg font-black">
@@ -345,62 +405,50 @@ export function CreateMatchForm({ onSuccess }: CreateMatchFormProps) {
             </div>
             <div>
               <h2 className="font-athletic text-2xl text-white tracking-wider">
-                ADDITIONAL NOTES & VISIBILITY
+                DESCRIPTION & NOTES
               </h2>
               <p className="text-xs text-neutral-400">
-                Provide helpful notes for joining players (balls, warmups, play style).
+                Add any additional details or friendly notes for players joining your match.
               </p>
             </div>
           </div>
 
-          <div className="space-y-4">
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold text-neutral-300 uppercase tracking-wider">
-                Match Description
-              </label>
-              <textarea
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                rows={2}
-                className="w-full bg-neutral-900 border border-neutral-700 rounded-xl p-3 text-white text-sm focus:border-lime focus:outline-none"
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold text-neutral-300 uppercase tracking-wider">
-                Special Notes / Venue Info
-              </label>
-              <input
-                type="text"
-                value={specialNotes}
-                onChange={(e) => setSpecialNotes(e.target.value)}
-                className="w-full bg-neutral-900 border border-neutral-700 rounded-xl px-4 py-3 text-white text-sm focus:border-lime focus:outline-none"
-              />
-            </div>
+          <div>
+            <label className="block text-xs font-semibold text-neutral-300 uppercase mb-2">
+              Match Description
+            </label>
+            <textarea
+              rows={3}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="e.g. Friendly competitive match."
+              className="w-full bg-neutral-900 border border-neutral-800 rounded-xl p-4 text-sm text-white focus:outline-none focus:border-lime"
+            />
           </div>
         </div>
 
-        {/* Submit & Generate Button */}
-        <div className="pt-2">
+        {/* Submit & Publish CTA */}
+        <div className="p-6 rounded-3xl bg-neutral-900 border border-neutral-800 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div>
+            <h3 className="font-athletic text-xl text-white">READY TO INVITE PLAYERS?</h3>
+            <p className="text-xs text-neutral-400">
+              Creating the match will generate your instant WhatsApp invitation format and public link.
+            </p>
+          </div>
+
           <Button
             type="submit"
             size="lg"
             disabled={isSubmitting}
-            className="w-full bg-lime text-black font-athletic text-lg sm:text-xl py-4 sm:py-5 font-black tracking-wider shadow-neon hover:bg-lime/90 flex items-center justify-center gap-2"
+            className="w-full sm:w-auto bg-lime text-black font-extrabold text-sm px-8 shadow-neon flex items-center gap-2 whitespace-nowrap"
           >
-            {isSubmitting ? (
-              <span>CREATING MATCH...</span>
-            ) : (
-              <>
-                <span>CREATE MATCH & GENERATE SHARE CARD</span>
-                <ArrowRight className="w-5 h-5" />
-              </>
-            )}
+            {isSubmitting ? "CREATING MATCH..." : "CREATE & GENERATE LINK"}
+            <ArrowRight className="w-4 h-4" />
           </Button>
         </div>
       </form>
 
-      {/* Auto-Generated Share Modal */}
+      {/* Share Modal */}
       {createdMatch && (
         <MatchShareModal
           isOpen={showShareModal}

@@ -85,7 +85,7 @@ export function MatchShareModal({ isOpen, onClose, match }: MatchShareModalProps
           {shareText}
         </div>
 
-        {/* Action Buttons Row (4 Big Actions) */}
+        {/* Action Buttons Row (4 Primary Actions: COPY FORMAT, COPY LINK, WHATSAPP, SHARE) */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2">
           {/* WhatsApp Direct Share */}
           <a
@@ -143,23 +143,38 @@ export function MatchShareModal({ isOpen, onClose, match }: MatchShareModalProps
             )}
           </Button>
 
-          {/* View Public Page */}
-          <Link href={`/matches/${match.publicCode}`} className="w-full">
-            <Button
-              variant="outline"
-              size="md"
-              className="w-full text-xs sm:text-sm border-lime/40 text-lime hover:bg-lime hover:text-black flex items-center justify-center gap-1.5"
-            >
-              <span>VIEW MATCH</span>
-              <ExternalLink className="w-3.5 h-3.5" />
-            </Button>
-          </Link>
+          {/* Native Share / View Match */}
+          <Button
+            onClick={() => {
+              if (typeof navigator !== "undefined" && navigator.share) {
+                navigator.share({
+                  title: match.title,
+                  text: shareText,
+                  url: publicUrl,
+                }).catch(() => {});
+              } else {
+                handleCopyFormat();
+              }
+            }}
+            variant="outline"
+            size="md"
+            className="w-full text-xs sm:text-sm border-lime/40 text-lime hover:bg-lime hover:text-black flex items-center justify-center gap-1.5"
+          >
+            <Share2 className="w-3.5 h-3.5" />
+            <span>SHARE</span>
+          </Button>
         </div>
 
-        {/* Public Match URL box */}
-        <div className="pt-2 text-center text-xs text-neutral-500 flex items-center justify-center gap-2">
-          <span>Public Link:</span>
-          <span className="text-lime font-mono font-bold select-all">{publicUrl}</span>
+        {/* View Public Page Link */}
+        <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-neutral-800/80">
+          <div className="text-xs text-neutral-400">
+            Public Short Link: <span className="text-lime font-mono font-bold select-all">{publicUrl}</span>
+          </div>
+          <Link href={`/matches/${match.publicCode}`}>
+            <Button size="sm" variant="primary" className="text-xs font-bold">
+              OPEN MATCH PAGE <ExternalLink className="w-3.5 h-3.5 ml-1" />
+            </Button>
+          </Link>
         </div>
       </div>
     </div>
