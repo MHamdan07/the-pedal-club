@@ -112,11 +112,33 @@ export function getCurrentMonthlyPeriod(): { periodKey: string; periodLabel: str
 }
 
 /**
+ * Counts verified completed matches for a given player in the current month
+ */
+export function getPlayerCompletedMatchesCount(
+  user: { id?: string; displayName?: string } | null,
+  matches: any[]
+): number {
+  if (!user) return 0;
+
+  const completed = matches.filter((m) => {
+    if (m.status !== "COMPLETED") return false;
+    return m.players?.some(
+      (p: any) =>
+        (p.playerId && p.playerId === user.id) ||
+        (p.playerName && p.playerName.toLowerCase() === user.displayName?.toLowerCase())
+    );
+  });
+
+  return completed.length;
+}
+
+/**
  * Calculates a player's loyalty progress for the active program
  */
 export function calculateLoyaltyProgress(
   gamesCount: number,
-  program: LoyaltyProgram = DEFAULT_LOYALTY_PROGRAM
+  program: LoyaltyProgram = DEFAULT_LOYALTY_PROGRAM,
+  user?: { id?: string; displayName?: string } | null
 ): PlayerLoyaltyProgress {
   const { periodKey, periodLabel } = getCurrentMonthlyPeriod();
   const sortedTiers = [...program.tiers]
@@ -134,7 +156,7 @@ export function calculateLoyaltyProgress(
   const progressPercent = Math.min(100, Math.round((gamesCount / (nextTierGamesRequired || 1)) * 100));
 
   return {
-    playerId: "current_player",
+    playerId: user?.id || "guest",
     periodKey,
     periodLabel,
     gamesCount,
@@ -142,25 +164,14 @@ export function calculateLoyaltyProgress(
     gamesRemaining,
     progressPercent,
     unlockedTierIds,
-    history: [
+    history: gamesCount > 0 ? [
       {
         periodKey: "2026-07",
         monthLabel: "July 2026",
-        gamesCount: 15,
-        rewardsUnlocked: ["1 Free Hour", "50% OFF Voucher"],
-      },
-      {
-        periodKey: "2026-06",
-        monthLabel: "June 2026",
-        gamesCount: 12,
-        rewardsUnlocked: ["1 Free Hour", "20% OFF Voucher"],
-      },
-      {
-        periodKey: "2026-05",
-        monthLabel: "May 2026",
-        gamesCount: 8,
-        rewardsUnlocked: ["No reward milestone reached"],
-      },
-    ],
+        gamesCount: gamesCount,
+        rewardsUnlocked: unlockedTierIds.length > 0 ? ["1 Free Hour"] : [],
+      }
+    ] : [],
+    lastUpdated: new Date().toISOString(),
   };
 }

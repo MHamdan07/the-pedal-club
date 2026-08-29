@@ -10,32 +10,42 @@ import {
   CheckCircle2, 
   Lock, 
   ChevronRight,
-  ArrowRight
+  ArrowRight,
+  User,
+  LogIn
 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { LoyaltyProgram, LoyaltyTier } from "@/types";
-import { DEFAULT_LOYALTY_PROGRAM } from "@/lib/loyalty/loyalty-service";
+import { DEFAULT_LOYALTY_PROGRAM, getCurrentMonthlyPeriod } from "@/lib/loyalty/loyalty-service";
 
 interface LoyaltyCardVisualProps {
   program?: LoyaltyProgram;
   gamesPlayed?: number;
   periodLabel?: string;
   isPreview?: boolean;
+  isLoggedIn?: boolean;
+  userName?: string;
 }
 
 export function LoyaltyCardVisual({
   program = DEFAULT_LOYALTY_PROGRAM,
-  gamesPlayed = 8,
-  periodLabel = "August 2026",
+  gamesPlayed = 0,
+  periodLabel,
   isPreview = false,
+  isLoggedIn = false,
+  userName,
 }: LoyaltyCardVisualProps) {
+  const currentPeriod = periodLabel || getCurrentMonthlyPeriod().periodLabel;
+
   const sortedTiers = [...program.tiers]
     .filter((t) => t.isActive)
     .sort((a, b) => a.gamesRequired - b.gamesRequired);
 
+  // Find next tier target
   const targetTier = sortedTiers.find((t) => gamesPlayed < t.gamesRequired) || sortedTiers[sortedTiers.length - 1];
   const targetGames = targetTier?.gamesRequired || 10;
-  const progressPercent = Math.min(100, Math.round((gamesPlayed / (targetGames || 1)) * 100));
+  const progressPercent = targetGames > 0 ? Math.min(100, Math.round((gamesPlayed / targetGames) * 100)) : 0;
+  const gamesRemaining = Math.max(0, targetGames - gamesPlayed);
 
   const getTierIcon = (iconName: string) => {
     switch (iconName) {
@@ -76,15 +86,18 @@ export function LoyaltyCardVisual({
 
         <div className="bg-neutral-900 border border-neutral-800 px-4 py-2 rounded-2xl text-center">
           <div className="text-[10px] text-neutral-400 font-bold uppercase tracking-wider">ACTIVE CYCLE</div>
-          <div className="font-athletic text-lg text-lime font-black">{periodLabel}</div>
+          <div className="font-athletic text-lg text-lime font-black">{currentPeriod}</div>
         </div>
       </div>
 
       {/* Monthly Games Progress Bar */}
       <div className="rounded-2xl bg-neutral-950 p-5 border border-neutral-800 space-y-3">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-bold text-neutral-300 uppercase tracking-wider">
+          <span className="text-xs font-bold text-neutral-300 uppercase tracking-wider flex items-center gap-1.5">
             Verified Matches Played This Month
+            {userName && (
+              <span className="text-neutral-400 font-normal">({userName})</span>
+            )}
           </span>
           <span className="font-athletic text-2xl text-lime font-black">
             {gamesPlayed} / {targetGames} GAMES
@@ -102,9 +115,11 @@ export function LoyaltyCardVisual({
         <div className="flex items-center justify-between text-[11px] text-neutral-400 pt-0.5">
           <span>
             {gamesPlayed >= targetGames ? (
-              <strong className="text-lime">🎉 Milestone Reached!</strong>
+              <strong className="text-lime">🎉 Milestone Reached! Reward Unlocked.</strong>
+            ) : gamesPlayed === 0 ? (
+              <span>Start playing matches to unlock milestone rewards (0 / {targetGames} games)</span>
             ) : (
-              `${targetGames - gamesPlayed} more games to unlock next tier reward`
+              <span>{gamesRemaining} more {gamesRemaining === 1 ? "game" : "games"} to unlock next tier reward</span>
             )}
           </span>
           <span className="font-mono font-bold text-neutral-300">{progressPercent}% Completed</span>
@@ -125,14 +140,16 @@ export function LoyaltyCardVisual({
               }`}
             >
               <div className="flex items-start justify-between">
-                <div className="p-2 rounded-xl bg-neutral-950 text-lime border border-neutral-800">
+                <div className={`p-2 rounded-xl border ${
+                  isUnlocked ? "bg-lime/20 text-lime border-lime/40" : "bg-neutral-950 text-neutral-500 border-neutral-800"
+                }`}>
                   {getTierIcon(tier.badgeIcon)}
                 </div>
 
                 <span
                   className={`text-[9px] font-extrabold uppercase px-2 py-0.5 rounded ${
                     isUnlocked
-                      ? "bg-lime text-black"
+                      ? "bg-lime text-black font-bold"
                       : "bg-neutral-800 text-neutral-400"
                   }`}
                 >
@@ -144,7 +161,9 @@ export function LoyaltyCardVisual({
                 <div className="text-[11px] font-athletic tracking-wider font-bold text-white uppercase">
                   {tier.title}
                 </div>
-                <div className="text-xs font-athletic text-lime font-black mt-0.5">
+                <div className={`text-xs font-athletic font-black mt-0.5 ${
+                  isUnlocked ? "text-lime" : "text-neutral-400"
+                }`}>
                   🎁 {tier.rewardSummary}
                 </div>
               </div>
@@ -155,20 +174,37 @@ export function LoyaltyCardVisual({
 
       {/* Footer CTA Button */}
       {!isPreview && (
-        <div className="pt-2 flex items-center justify-between">
+        <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-neutral-800/80">
           <p className="text-[11px] text-neutral-400 max-w-sm">
-            Rewards are automatically recorded and can be redeemed directly with club reception.
+            {isLoggedIn 
+              ? "Every match you complete automatically adds +1 game to your monthly cycle."
+              : "Sign in to track your matches and automatically accumulate monthly reward milestones."}
           </p>
 
-          <Link href={program.buttonUrl || "/dashboard/loyalty"}>
-            <Button size="md" className="bg-lime text-black font-extrabold text-xs shadow-neon-sm">
-              <span>{program.buttonText || "VIEW MY LOYALTY"}</span>
-              <ChevronRight className="w-4 h-4 ml-1" />
-            </Button>
-          </Link>
+          {isLoggedIn ? (
+            <Link href="/dashboard/loyalty">
+              <Button
+                size="md"
+                className="bg-lime text-black font-athletic text-sm px-6 font-extrabold shadow-neon flex items-center gap-1.5"
+              >
+                <span>VIEW MY LOYALTY</span>
+                <ChevronRight className="w-4 h-4" />
+              </Button>
+            </Link>
+          ) : (
+            <Link href="/login?redirect=/dashboard/loyalty">
+              <Button
+                size="md"
+                variant="primary"
+                className="bg-lime text-black font-athletic text-sm px-6 font-extrabold shadow-neon flex items-center gap-1.5"
+              >
+                <LogIn className="w-4 h-4" />
+                <span>SIGN IN TO TRACK</span>
+              </Button>
+            </Link>
+          )}
         </div>
       )}
-
     </div>
   );
 }
