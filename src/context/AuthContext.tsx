@@ -80,16 +80,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // Check current session
       const savedSession = localStorage.getItem(AUTH_STORAGE_KEY);
       if (savedSession) {
-        const parsed = JSON.parse(savedSession);
-        setUser(parsed);
+        try {
+          const parsed = JSON.parse(savedSession);
+          setUser(parsed);
+        } catch {
+          setUser(null);
+          localStorage.removeItem(AUTH_STORAGE_KEY);
+        }
       } else {
-        // Default demo logged-in user for first-time convenience
-        const defaultUser = SEED_USERS[0];
-        setUser(defaultUser);
-        localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(defaultUser));
+        setUser(null);
       }
     } catch {
-      setUser(SEED_USERS[0]);
+      setUser(null);
     } finally {
       setIsLoading(false);
     }
@@ -202,6 +204,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(null);
     try {
       localStorage.removeItem(AUTH_STORAGE_KEY);
+      sessionStorage.clear();
     } catch {
       // ignore
     }
